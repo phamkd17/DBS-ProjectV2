@@ -1277,3 +1277,17 @@ Questions (answer / Use suggestion / leave blank) → Recipe page (labeled why,
   the right kind of food, grams within 35%, total kcal within 20–25%, servings
   labeled right. n1 yogurt: 8/8, but 4 rounds (it re-searched milk), so n2
   asks for every search in the first turn and a report as soon as each fits.
+- With a real USDA key (3,600 lookups an hour): n3 on `gemini-3.5-flash`
+  scored 32/34 (both misses were my check looking for "sugar" at the start of
+  "1 cup sugar"), but took **112–292 s** a recipe. Even "say hi" took 26–36 s,
+  and the model returned 503 "high demand". `gemini-3.5-flash-lite` scored
+  **34/34 twice in 2–4 s**, so nutrition defaults to it (`NUTRITION_MODEL`
+  overrides) with LOW thinking. Recipes still use 3.5-flash.
+- The verify screenshots showed what the eval missed: lite wrote its working
+  out into `grams_basis` ("…wait, 1 cup = 244 g… let's use 1952 g") and
+  reported grams that disagreed with it. n4 asks for one short line and 2–4
+  word reasons; two new eval checks (short explanations; grams agree with the
+  explanation, multiplying "a × b"). n4: **40/40**, must-pass 10/10.
+- Still visible on the verify recipe: 1/2 gallon milk as 1,816 g (≈ 1,952 g),
+  about 7% low; within the eval's 35% grams tolerance. Labeled an estimate,
+  with the working shown.

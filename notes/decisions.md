@@ -117,3 +117,5 @@
 | Nov 20 | A new repo that keeps v1's full history, tagged `v1` | Copy the code with fresh history |
 | Nov 20 | A new live site that shares v1's database (v2 changes must not break v1) | A new database too |
 | Nov 20 | Build from GitHub issues #1–#15, with the stuck points first | Reorder first |
+| Nov 28 | The AI's tool: nutrition facts from the USDA food database. The AI matches foods and grams; the app does the math | The AI estimating the numbers itself |
+| Nov 28 | Nutrition runs on `gemini-3.5-flash-lite` (same eval score, seconds instead of minutes) | `gemini-3.5-flash` |

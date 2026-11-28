@@ -18,6 +18,9 @@
   recipe, each with its own notes and a summary page), **components** (a flan's
   caramel and custard), editable **instructions** with food science and taste
   adjustments, a **dish photo** you can crop, and **tags**.
+- **The AI uses a tool now:** **Estimate nutrition** has Gemini look up each
+  ingredient in the **USDA food database** (function calling); the app checks
+  every match is real and does the math. Eval: **40/40**, in about 3 seconds.
 - **The AI got better and safer:** prompt **p5** splits dishes into components;
   on the same 50 eval checks it scores **47/50 (p4: 45/50)**, with every
   must-pass check passing. Each person gets **20 AI requests an hour / 50 a day**,
@@ -76,6 +79,8 @@
 | Change | Why | Where |
 |---|---|---|
 | **Prompt p5: components.** The AI splits a dish into components only when it has separate parts, in the cook's words; one-pot dishes stay whole. Eval: **52/55**, all must-pass; **47/50 on the p4 checks (p4: 45/50)**. It split tomato tofu into Tofu / Tomato sauce and kept the yogurt whole | Components should come from the dictation too, not only from typing (#12) | `lib/ai/prompts.ts`, `lib/ai/schema.ts`, `evals/results/2026-11-28T02-57-38-324Z_p5_gemini-3.5-flash.json` |
+| **Nutrition with tool calling:** Gemini gets two tools, `search_food` (the app looks the food up in USDA FoodData Central and returns real foods with nutrients per 100 g and USDA's portion weights) and `report_nutrition` (which food and how many grams each ingredient is). The app rejects any food that didn't come from a search and does all the math. The page shows calories a serving, servings labeled Suggested when the AI picked them, and how each ingredient was counted, with links to USDA. Eval (3 recipes worked out by hand): **40/40**, every must-pass check passing | Nutrition facts were on the v2 plan; the AI focus asks for "models… with tools, and evals"; the model never makes up numbers | #14 · `lib/ai/nutrition.ts`, `lib/ai/usda.ts`, `components/NutritionPanel.tsx`, `npm run eval:nutrition` |
+| **A faster model for nutrition:** `gemini-3.5-flash-lite` | On the same eval it scored as well as `gemini-3.5-flash` in ~3 s instead of 2–5 minutes, and kept answering while 3.5-flash returned "high demand" errors | `evals/results/*_nutrition_*` |
 | **AI limits:** 20 requests per person per hour and 50 per day, checked before calling Gemini ("You can make more in about 40 minutes"); a token cap on every call and a cap on prompt size | Required by the v2 brief ("set a rate limit and a token cap"); protects the free Gemini tier (#5) | `lib/ai/limits.ts`, migration `20261128010000_ai_calls.sql`, `npm run verify:limits` |
 
 ## Security
