@@ -25,6 +25,8 @@ type Case = {
   kcal: number;
   kcalTolerance: number;
   servings?: number; // stated by the cook
+  /** The finished dish's weight in grams (water included, less what cooks away), worked out by hand. */
+  dishGrams: number;
 };
 
 const ing = (amount: string, item: string): Recipe["ingredients"][number] => ({ item, amount, source: "cook", note: "", from_answers: [] });
@@ -46,6 +48,7 @@ const CASES: Case[] = [
     mustSkip: [],
     kcal: 1210,
     kcalTolerance: 0.2,
+    dishGrams: 1980, // milk + yogurt; nothing cooks away
   },
   {
     name: "flan",
@@ -77,6 +80,7 @@ const CASES: Case[] = [
     kcal: 2914,
     kcalTolerance: 0.2,
     servings: 8,
+    dishGrams: 1150, // ≈ 1,220 g of ingredients, a little lost to the caramel and the bake
   },
   {
     name: "tomato-soup",
@@ -96,15 +100,16 @@ const CASES: Case[] = [
         step("Take out the bay leaf, blend, and season."),
       ],
     },
-    // oil 27 g × 884 = 239; onion 110 g × 40 = 44; tomatoes 907 g × 18 = 163. Total ≈ 446.
+    // oil 27 g × 884 = 239; onion ~110–148 g × 40 ≈ 44–59; tomatoes 907 g × 18 = 163. Total ≈ 446.
     expect: [
       { re: /oil/i, grams: 27, food: /oil/i },
-      { re: /onion/i, grams: 110, food: /onion/i },
+      { re: /onion/i, grams: 130, food: /onion/i }, // USDA: 1 medium = 110 g (SR Legacy) or 148 g (FNDDS)
       { re: /tomato/i, grams: 907, food: /tomato/i },
     ],
     mustSkip: [/water/i, /bay/i, /salt/i],
     kcal: 446,
     kcalTolerance: 0.25,
+    dishGrams: 1750, // oil + onion + tomatoes + 4 cups water (≈ 1,990 g), some simmered off
   },
 ];
 
@@ -179,6 +184,18 @@ async function runCase(c: Case) {
     name: `${L}: total ≈ ${c.kcal} kcal (±${c.kcalTolerance * 100}%)`,
     pass: within(n.total.kcal, c.kcal, c.kcalTolerance),
     detail: `${n.total.kcal} kcal`,
+  });
+  // Serving size (n5, student Nov 28): a kitchen measure, and a weight that adds up to the dish.
+  checks.push({
+    name: `${L}: serving size is a short kitchen measure`,
+    pass: !!n.serving_size && n.serving_size.length <= 40 && !/\d\s*g\b/.test(n.serving_size), // the page adds the grams
+    detail: n.serving_size,
+  });
+  const dish = (n.serving_grams ?? 0) * (n.servings ?? 0);
+  checks.push({
+    name: `${L}: servings × serving weight ≈ the dish (${c.dishGrams} g, ±35%)`,
+    pass: within(dish, c.dishGrams, 0.35),
+    detail: `${n.servings} × ${n.serving_grams} g = ${dish} g`,
   });
   checks.push(
     c.servings

@@ -353,6 +353,9 @@ test("core task as a new person, every screen at 390 and 1440", async ({ page, b
   await expect(nut.getByRole("link", { name: /milk/i })).toBeVisible(); // a real USDA food, linked
   await expect(nut.getByText(/Not counted: vanilla bean/)).toBeVisible(); // no amount → not counted
   await check(page, "nutrition", { keyboard: true });
+  await expect(nut.getByText(/Per serving: .+ \(about [\d,]+ g\)/)).toBeVisible(); // a kitchen measure + grams
+  await nut.getByRole("button", { name: "Remove estimate" }).click();
+  await expect(nut.getByRole("button", { name: "Estimate nutrition" })).toBeVisible(); // back to the start
 
   // ---- Dish photo beside the title and ingredients, with cropping (student, Nov 28) ----
   await expect(mr.getByRole("button", { name: "Add dish photo" })).toBeVisible();

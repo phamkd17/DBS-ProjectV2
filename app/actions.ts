@@ -1073,3 +1073,16 @@ export async function estimateRecipeNutrition(recipeId: string, iterationId: str
   revalidatePath(`/r/${recipeId}`);
   return { saved: true };
 }
+
+/** Remove the nutrition estimate from the recipe being viewed (student, Nov 28). */
+export async function removeNutrition(recipeId: string, iterationId: string | null): Promise<void> {
+  await requireUser();
+  const supabase = await supabaseForUser();
+  const row = await loadRecipeJson(supabase, recipeId, iterationId);
+  if (!row?.recipe) return;
+  const { nutrition: _drop, ...rest } = row.recipe;
+  void _drop;
+  const { error } = await saveRecipeJson(supabase, recipeId, iterationId, rest);
+  if (error) console.error("[nutrition remove]", error);
+  revalidatePath(`/r/${recipeId}`);
+}

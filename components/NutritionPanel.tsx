@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { estimateRecipeNutrition } from "@/app/actions";
+import { estimateRecipeNutrition, removeNutrition } from "@/app/actions";
 import type { Nutrition } from "@/lib/ai/nutrition";
 import type { Per100g } from "@/lib/ai/usda";
 import { AiBadge, Button, Chevron, eyebrow, focusRing, formatDate, SourceBadge, Spinner, textLink } from "@/components/ui";
@@ -38,6 +38,11 @@ export function NutritionPanel({
   const [state, action, pending] = useActionState(estimateRecipeNutrition.bind(null, recipeId, iterationId), {});
   const per = nutrition?.servings ?? 1;
   const perServing = (k: keyof Per100g) => (nutrition ? nutrition.total[k] / per : 0);
+  // Serving size as a kitchen measure and its weight, e.g. "1 cup (about 245 g)" (student, Nov 28).
+  const grams = nutrition?.serving_grams ? `about ${nutrition.serving_grams.toLocaleString()} g` : "";
+  const servingSize = nutrition?.serving_size
+    ? `${nutrition.serving_size}${grams ? ` (${grams})` : ""}`
+    : grams;
 
   const estimateButton = (label: string, variant: "secondary" | "quiet") => (
     <form action={action} className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -90,7 +95,10 @@ export function NutritionPanel({
               <p className="flex flex-wrap items-center gap-2 text-[15px]">
                 {nutrition.servings ? (
                   <>
-                    Per serving · makes {nutrition.servings}
+                    <span>
+                      Per serving{servingSize && <>: <span className="font-medium">{servingSize}</span></>} · makes{" "}
+                      {nutrition.servings}
+                    </span>
                     {nutrition.servings_source === "suggested" && <SourceBadge source="suggested" />}
                   </>
                 ) : (
@@ -153,7 +161,13 @@ export function NutritionPanel({
               An estimate: AI matched each ingredient to a USDA food and its weight; the app added up USDA&apos;s numbers.{" "}
               {formatDate(nutrition.made_at)}.
             </p>
-            {estimateButton("Estimate again", "quiet")}
+            {/* Estimate again and Remove share one line, like Move to and Delete below. */}
+            <div className="flex flex-wrap items-center justify-between gap-x-4">
+              {estimateButton("Estimate again", "quiet")}
+              <form action={removeNutrition.bind(null, recipeId, iterationId)} className="-mr-3">
+                <Button variant="danger">Remove estimate</Button>
+              </form>
+            </div>
           </>
         )}
       </div>

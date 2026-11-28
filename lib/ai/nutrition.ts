@@ -20,7 +20,7 @@ import { getConfig, ModelError, RateLimitError } from "./pipeline";
 import { jsonSchemaFor, type Recipe } from "./schema";
 import { NUTRIENTS, searchFood, type Per100g, type UsdaFood } from "./usda";
 
-export const NUTRITION_PROMPT_VERSION = "n4";
+export const NUTRITION_PROMPT_VERSION = "n5";
 const MAX_ROUNDS = 5; // the last round may only report
 const MAX_SEARCHES = 40; // per estimate, to protect the USDA limit
 const MAX_GRAMS = 10_000; // one ingredient in a home recipe
@@ -39,6 +39,10 @@ export type Nutrition = {
   made_at: string;
   servings: number | null;
   servings_source: "cook" | "suggested";
+  /** One serving as a kitchen measure, e.g. "1 cup" (n5+; older estimates don't have it). */
+  serving_size?: string;
+  /** About what one serving weighs as served, after cooking (n5+). */
+  serving_grams?: number | null;
   items: NutritionItem[];
   skipped: { ingredient: string; reason: string }[];
   total: Per100g;
@@ -78,6 +82,10 @@ const ReportArgs = z.object({
     .describe("Every ingredient you didn't count, and why."),
   servings: z.number().int().describe("How many servings the recipe makes."),
   servings_source: z.enum(["cook", "suggested"]).describe('"cook" if the recipe says it; otherwise "suggested".'),
+  serving_size: z.string().describe('One serving as a kitchen measure, without grams, under 30 characters, e.g. "1 cup", "1 slice (1/8 of the flan)", "3/4 cup".'),
+  dish_grams: z
+    .number()
+    .describe("About what the whole finished dish would weigh on a kitchen scale, in grams (a soup includes its broth). The app divides it by servings."),
 });
 type ReportArgs = z.infer<typeof ReportArgs>;
 
@@ -110,6 +118,8 @@ Rules:
 3. Convert each amount to grams for the whole recipe. Use a USDA portion weight when one fits ("1 egg = 50 g"); otherwise use a standard kitchen conversion. Say how in grams_basis.
 4. Don't invent amounts. Skip an ingredient, with a short reason, when it has no amount ("salt to taste"), is removed before eating (bay leaf, bones, a marinade you throw away), or has no calories (water, ice).
 5. servings: use the recipe's own number if it gives one (servings_source "cook"). Otherwise suggest a reasonable number (servings_source "suggested").
+   serving_size: one serving as a kitchen measure, without grams ("1 cup", "1 slice").
+   dish_grams: what the WHOLE finished dish would weigh on a kitchen scale (a soup includes its broth). The app divides it by servings. This doesn't change items or skipped.
 6. Every ingredient goes in items or skipped, exactly once.
 7. Work things out before you report. In the report, grams is your final number, grams_basis is one short line that gives that same number, and a skip reason is 2 to 4 words. People read these on a phone.`;
 
@@ -283,6 +293,12 @@ export async function estimateNutrition(
       made_at: new Date().toISOString(),
       servings: report.servings >= 1 && report.servings <= 200 ? report.servings : null,
       servings_source: report.servings_source,
+      serving_size: report.serving_size.trim().slice(0, 40),
+      // The app does the math: the dish's weight ÷ servings.
+      serving_grams:
+        report.dish_grams > 0 && report.dish_grams <= 50_000 && report.servings >= 1
+          ? Math.round(report.dish_grams / report.servings)
+          : null,
       items,
       skipped,
       total,
