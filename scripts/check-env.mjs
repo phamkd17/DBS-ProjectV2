@@ -22,7 +22,7 @@ console.log(ok(!!e.GEMINI_MODEL), "GEMINI_MODEL:", e.GEMINI_MODEL || "missing");
 const uk = e.USDA_API_KEY ?? "";
 console.log(uk ? ok(uk.length >= 30 && trimmed(uk)) : "~", "USDA_API_KEY:", uk ? shape(uk) : "missing (nutrition uses DEMO_KEY, ~30 lookups an hour)");
 
-for (const [k, v] of Object.entries({ url, anon, pk, sk, gk })) {
+for (const [k, v] of Object.entries({ url, anon, pk, sk, gk, uk })) {
   if (/^[A-Z_]+=/.test(v)) console.log("✗", k, "has its name doubled (NAME=NAME=…)");
 }
 
