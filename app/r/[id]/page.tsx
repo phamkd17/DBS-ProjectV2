@@ -24,6 +24,7 @@ import { MAX_PHOTOS_PER_ENTRY, photosFor } from "@/lib/photos";
 import { NutritionPanel } from "@/components/NutritionPanel";
 import { ScaleProvider } from "@/components/Scale";
 import { ingredientsKey } from "@/lib/ai/nutrition";
+import { ingredientGrams } from "@/lib/grams";
 import type { TagRow } from "@/lib/types";
 
 // Pass 2 can take a while on the free tier.
@@ -112,6 +113,7 @@ export default async function RecipePage({ params, searchParams }: PageProps<"/r
         resets when you switch iteration or re-estimate (student, Nov 28). */}
     <ScaleProvider key={selected?.id ?? "original"} base={shown!.nutrition?.servings ?? null}
       suggested={shown!.nutrition?.servings_source === "suggested"}
+      grams={ingredientGrams(shown!, shown!.nutrition)}
     >
     <main className="space-y-6">
       {/* Breadcrumb and the "All notes" switch share one line; the recipe's name is the title below (student, Nov 28). */}

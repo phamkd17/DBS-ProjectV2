@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { formatQty, scaleAmount } from "@/lib/scale";
 import { focusRing } from "./ui";
 
@@ -12,14 +12,35 @@ import { focusRing } from "./ui";
  */
 const BATCH = [0.25, 0.5, 1, 1.5, 2, 3, 4];
 
-type Scale = { factor: number; base: number | null; suggested: boolean; n: number; step: (d: 1 | -1) => void; reset: () => void };
+export type Units = "volume" | "grams" | "both";
+const UNITS: { value: Units; label: string }[] = [
+  { value: "volume", label: "Volume" },
+  { value: "grams", label: "Grams" },
+  { value: "both", label: "Both" },
+];
+const UNITS_KEY = "clb-units"; // remembered on this device
+
+type Scale = {
+  factor: number;
+  base: number | null;
+  suggested: boolean;
+  n: number;
+  step: (d: 1 | -1) => void;
+  reset: () => void;
+  /** Whole-recipe grams per ingredient (from the nutrition estimate), or null if there are none. */
+  grams: (number | null)[] | null;
+  units: Units;
+  setUnits: (u: Units) => void;
+};
 const ScaleContext = createContext<Scale | null>(null);
 
 export function ScaleProvider({
   base,
   suggested = false,
+  grams = null,
   children,
 }: {
+  grams?: (number | null)[] | null;
   base: number | null;
   /** The starting servings are the AI's suggestion. Labeled Suggested in the Nutrition panel;
    *  the student took the label off the servings control (Nov 28) to keep it on one line. */
@@ -35,6 +56,17 @@ export function ScaleProvider({
     setN(base ?? 1);
   }
   const factor = base ? n / base : n;
+  // Grams by default (student, Nov 28); a different choice is remembered on the device.
+  const [units, setUnitsState] = useState<Units>("grams");
+  useEffect(() => {
+    const saved = localStorage.getItem(UNITS_KEY);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read once after hydration
+    if (saved === "volume" || saved === "both") setUnitsState(saved);
+  }, []);
+  const setUnits = (u: Units) => {
+    setUnitsState(u);
+    localStorage.setItem(UNITS_KEY, u);
+  };
   const step = (d: 1 | -1) =>
     setN((v) => {
       if (base) return Math.min(Math.max(1, v + d), Math.max(base * 10, 12));
@@ -42,7 +74,7 @@ export function ScaleProvider({
       return BATCH[Math.min(Math.max(0, i), BATCH.length - 1)];
     });
   return (
-    <ScaleContext.Provider value={{ factor, base, suggested, n, step, reset: () => setN(base ?? 1) }}>{children}</ScaleContext.Provider>
+    <ScaleContext.Provider value={{ factor, base, suggested, n, step, reset: () => setN(base ?? 1), grams, units: grams ? units : "volume", setUnits }}>{children}</ScaleContext.Provider>
   );
 }
 
@@ -51,8 +83,49 @@ export function useScaleFactor() {
   return useContext(ScaleContext)?.factor ?? 1;
 }
 
-export function ScaledAmount({ amount }: { amount: string }) {
-  return <>{scaleAmount(amount, useScaleFactor())}</>;
+const fmtGrams = (g: number) => `${g >= 10 ? Math.round(g).toLocaleString() : Math.round(g * 10) / 10} g`;
+
+/**
+ * An amount, scaled, as volume (as written), grams, or both. Amounts already in grams,
+ * and ingredients the estimate didn't weigh (vanilla bean, salt to taste), stay as written.
+ */
+export function ScaledAmount({ amount, index }: { amount: string; index?: number }) {
+  const s = useContext(ScaleContext);
+  const factor = s?.factor ?? 1;
+  const written = scaleAmount(amount, factor);
+  const g = index !== undefined ? s?.grams?.[index] : null;
+  if (!s || s.units === "volume" || !g || /^\D*[\d.\/\s-]+\s*(g|grams?|kg)\b/i.test(amount)) return <>{written}</>;
+  if (s.units === "grams") return <>{fmtGrams(g * factor)}</>;
+  return (
+    <>
+      {written} <span className="font-normal text-ls-muted">({fmtGrams(g * factor)})</span>
+    </>
+  );
+}
+
+/**
+ * Units: Volume · Grams · Both, under the Ingredients heading (grams first by default). Only when there are grams
+ * (an up-to-date nutrition estimate). Draft wording: for the student to review.
+ */
+export function UnitsToggle() {
+  const s = useContext(ScaleContext);
+  if (!s?.grams) return null;
+  return (
+    <div role="group" aria-labelledby="units-label" className="flex items-center gap-x-1 text-[13px] text-ls-muted">
+      <span id="units-label" className="mr-0.5">Units:</span>
+      {UNITS.map((u) => (
+        <button
+          key={u.value}
+          type="button"
+          aria-pressed={s.units === u.value}
+          onClick={() => s.setUnits(u.value)}
+          className={`-my-3 inline-flex min-h-11 cursor-pointer items-center px-1.5 underline-offset-4 hover:text-ls-ink active:text-ls-muted aria-pressed:font-medium aria-pressed:text-ls-ink aria-pressed:underline aria-pressed:decoration-ls-ink ${focusRing}`}
+        >
+          {u.label}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 // Small and quiet (student, Nov 28: "less intrusive"): a 28px hairline square that still

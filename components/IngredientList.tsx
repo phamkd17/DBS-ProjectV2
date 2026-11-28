@@ -54,7 +54,7 @@ export function IngredientList({ ingredients, cookName }: { ingredients: Recipe[
               const { rest, history } = splitNote(ing.note);
               const line = (
                 <p className="text-base">
-                  {ing.amount ? <span className="font-medium"><ScaledAmount amount={ing.amount} /> </span> : null}
+                  {ing.amount ? <span className="font-medium"><ScaledAmount amount={ing.amount} index={i} /> </span> : null}
                   {ing.item}
                   {!ing.amount && <span className="text-ls-muted"> · amount not stated</span>}
                 </p>

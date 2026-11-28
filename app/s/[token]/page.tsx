@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { auth } from "@clerk/nextjs/server";
 import { RecipeView } from "@/components/RecipeView";
 import { ScaleProvider } from "@/components/Scale";
+import { ingredientGrams } from "@/lib/grams";
 import type { RecipeRow } from "@/lib/types";
 import { eyebrow, LinkButton } from "@/components/ui";
 import type { Recipe } from "@/lib/ai/schema";
@@ -52,6 +53,7 @@ export default async function SharedRecipePage({ params }: PageProps<"/s/[token]
       <ScaleProvider
         base={(shared.recipe as NonNullable<RecipeRow["recipe"]>).nutrition?.servings ?? null}
         suggested={(shared.recipe as NonNullable<RecipeRow["recipe"]>).nutrition?.servings_source === "suggested"}
+        grams={ingredientGrams(shared.recipe as Recipe, (shared.recipe as NonNullable<RecipeRow["recipe"]>).nutrition)}
       >
         <RecipeView recipe={shared.recipe} transcript={shared.transcript} cookName={shared.cook_name} />
       </ScaleProvider>

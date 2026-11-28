@@ -1317,3 +1317,15 @@ Questions (answer / Use suggestion / leave blank) → Recipe page (labeled why,
 - Bug found by verify: resetting the scale by remounting the page section
   closed the Nutrition panel right after Estimate; it now resets in place.
 
+
+## Nov 28 — Units: Volume · Grams · Both
+
+- Student asked for a switch to show amounts as volume, grams, or both. It sits under
+  the Ingredients heading, quiet (13px text buttons, the chosen one underlined).
+- The grams come from the nutrition estimate (each ingredient's USDA-based weight), so
+  the switch only appears when there's an estimate made from the current ingredients.
+  Ingredients the estimate didn't weigh, and amounts already in grams, stay as written.
+  Grams follow the servings scale. Labeled "Units:"; **Grams is the default** (student);
+  a different choice is remembered on the device.
+- Matching an estimate line to an ingredient: exact "amount item" first, then the
+  closest line containing the ingredient's name (`lib/grams.ts`).

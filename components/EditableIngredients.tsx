@@ -5,7 +5,7 @@ import { updateIngredients } from "@/app/actions";
 import type { Recipe } from "@/lib/ai/schema";
 import type { ActionState } from "@/lib/types";
 import { IngredientList } from "./IngredientList";
-import { ScaleControl, ScaleNote } from "./Scale";
+import { ScaleControl, ScaleNote, UnitsToggle } from "./Scale";
 import { PencilButton } from "./InlineEdit";
 import { BulkMoveBar, PartSelect, PartsBar, RowCheck } from "./Parts";
 import { Button, ErrorNote, eyebrow, fieldClass, focusRing, Spinner, textLink } from "./ui";
@@ -69,6 +69,7 @@ export function EditableIngredients({
           </div>
         )}
       </div>
+      {!editing && <UnitsToggle />}
       {!editing && <ScaleNote />}
 
       {!editing ? (

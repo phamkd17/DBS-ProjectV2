@@ -354,7 +354,23 @@ test("core task as a new person, every screen at 390 and 1440", async ({ page, b
   await expect(nut.getByText(/Not counted: vanilla bean/)).toBeVisible(); // no amount → not counted
   await check(page, "nutrition", { keyboard: true });
   await expect(nut.getByText(/Per serving: .+ \(about [\d,]+ g\)/)).toBeVisible(); // a kitchen measure + grams
+  // ---- Volume · Grams · Both (student, Nov 28): grams come from the estimate ----
+  const units = mr.getByRole("group", { name: "Units:" });
+  const ingList = mr.getByRole("region", { name: "Ingredients" });
+  const milkRow = ingList.getByRole("listitem").filter({ hasText: "whole milk" });
+  await expect(units.getByRole("button", { name: "Grams" })).toHaveAttribute("aria-pressed", "true"); // the default
+  await expect(milkRow).toHaveText(/^[\d,]+ g whole milk/); // e.g. 1,816 g whole milk
+  await expect(ingList.getByRole("listitem").filter({ hasText: "vanilla bean" })).toHaveText(/^vanilla bean · amount not stated/); // as written
+  await units.getByRole("button", { name: "Both" }).click();
+  await expect(milkRow).toHaveText(/^1\/2 gallon \([\d,]+ g\) whole milk/);
+  await check(page, "units-both", { keyboard: true });
+  await page.reload();
+  await expect(units.getByRole("button", { name: "Both" })).toHaveAttribute("aria-pressed", "true"); // remembered
+  await units.getByRole("button", { name: "Volume" }).click();
+  await expect(milkRow).toHaveText(/^1\/2 gallon whole milk/);
+  await nut.locator("> summary").click(); // the reload closed it
   await nut.getByRole("button", { name: "Remove estimate" }).click();
+  await expect(units).toHaveCount(0); // no estimate, no grams
   await expect(nut.getByRole("button", { name: "Estimate nutrition" })).toBeVisible(); // back to the start
 
   // ---- Adjust servings: scale the whole recipe, display only (student, Nov 28) ----
