@@ -107,3 +107,16 @@ table and actions, the summary page, and the logo/icon.
 - **Noted, not changed:** a signed-in owner calling the database directly could
   write odd recipe JSON into *their own* iteration (same trust model as the
   original recipe; only that user ever sees it, and React escapes it).
+
+## Nutrition tool calling (#14), Nov 28
+- Fresh-session review of the `nutrition-tools` branch: **nothing exploitable**.
+  Checked: `estimateRecipeNutrition` / `removeNutrition` require a signed-in
+  user and go through RLS and the same owner-only helpers as ingredient edits
+  (someone else's recipe or iteration id → "Recipe not found.", no AI call);
+  `USDA_API_KEY` is server-only (header, never in the client bundle; the panel
+  imports types only); the USDA cache file name is a hash, not user-chosen;
+  USDA links are fixed to `https://fdc.nal.usda.gov/…` with a number from
+  USDA's own results; model text is rendered as plain React text; the
+  migration only widens `ai_calls.kind`, grants unchanged.
+- Each Gemini round counts toward the per-user AI limit (kind `nutrition`).
+- Servings scaling is display-only in the browser: no new reads or writes.
