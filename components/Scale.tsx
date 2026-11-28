@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { formatQty, scaleAmount } from "@/lib/scale";
-import { chipClass, eyebrow, focusRing, SourceBadge } from "./ui";
+import { focusRing, SourceBadge } from "./ui";
 
 /**
  * Adjust servings from the original recipe (student, Nov 28: scale the whole
@@ -54,7 +54,9 @@ export function ScaledAmount({ amount }: { amount: string }) {
   return <>{scaleAmount(amount, useScaleFactor())}</>;
 }
 
-const stepButton = `${chipClass(false)} min-w-11 justify-center px-0 text-lg leading-none disabled:cursor-not-allowed disabled:opacity-40`;
+// Small and quiet (student, Nov 28: "less intrusive"): a 28px hairline square that still
+// has a ~44px tap area (the ::before reaches past it).
+const stepButton = `relative inline-flex size-7 shrink-0 cursor-pointer items-center justify-center border border-ls-ink/30 text-base leading-none text-ls-ink transition-colors before:absolute before:-inset-2 before:content-[''] hover:border-ls-ink hover:bg-white active:bg-ls-ink/[0.08] disabled:cursor-not-allowed disabled:opacity-40 ${focusRing}`;
 
 export function ScaleControl() {
   const s = useContext(ScaleContext);
@@ -65,12 +67,12 @@ export function ScaleControl() {
   const max = base ? n >= Math.max(base * 10, 12) : n >= BATCH[BATCH.length - 1];
   return (
     <div className="space-y-1">
-      <div role="group" aria-label={base ? "Servings" : "Batch size"} className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span className={eyebrow}>{label}</span>
+      <div role="group" aria-label={base ? "Servings" : "Batch size"} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] text-ls-muted">
+        <span>{label}</span>
         <button type="button" className={stepButton} onClick={() => step(-1)} disabled={min} aria-label={base ? "Fewer servings" : "Smaller batch"}>
           −
         </button>
-        <output aria-live="polite" className="min-w-8 text-center text-base font-medium tabular-nums">
+        <output aria-live="polite" className="min-w-6 text-center font-medium text-ls-ink tabular-nums">
           {base ? n : `${formatQty(n)}×`}
         </output>
         <button type="button" className={stepButton} onClick={() => step(1)} disabled={max} aria-label={base ? "More servings" : "Bigger batch"}>
@@ -81,7 +83,7 @@ export function ScaleControl() {
           <button
             type="button"
             onClick={reset}
-            className={`min-h-11 px-2 font-ls-sans text-[15px] text-ls-ink underline decoration-ls-rule underline-offset-4 hover:decoration-ls-ink active:text-ls-muted ${focusRing}`}
+            className={`-my-2 min-h-11 px-1 font-ls-sans text-[15px] text-ls-ink underline decoration-ls-rule underline-offset-4 hover:decoration-ls-ink active:text-ls-muted ${focusRing}`}
           >
             Reset{base ? ` to ${base}` : ""}
           </button>
