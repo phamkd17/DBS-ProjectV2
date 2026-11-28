@@ -6,7 +6,7 @@ import { IngredientList, partHeading, recipeHasNotes } from "./IngredientList";
 import { partsOf, runsByPart } from "@/lib/types";
 import { SourceBadge, Transcript } from "./ui";
 import type { ReactNode } from "react";
-import { ScaleControl } from "./Scale";
+import { ScaleControl, ScaleNote } from "./Scale";
 
 type Props = {
   recipe: Recipe;
@@ -36,8 +36,6 @@ export function RecipeView({ recipe, transcript, cookName, editedAt, editableRec
       {aside && <div className="float-right mb-3 ml-4 w-fit max-w-28 sm:ml-6 sm:max-w-56">{aside}</div>}
       <header className="mb-5 space-y-2">
         <h1 className="font-ls-serif text-3xl leading-tight sm:text-4xl">{recipe.title}</h1>
-        {/* Serves − 8 +: scales the amounts below (needs a ScaleProvider on the page; student, Nov 28). */}
-        <ScaleControl />
         <Legend cookName={cookName} />
       </header>
 
@@ -45,9 +43,16 @@ export function RecipeView({ recipe, transcript, cookName, editedAt, editableRec
         <EditableIngredients key={iterationId ?? "original"} recipeId={editableRecipeId} ingredients={recipe.ingredients} cookName={cookName} allParts={allParts} iterationId={iterationId} />
       ) : (
         <section aria-labelledby="ingredients" className="space-y-2">
-          <h2 id="ingredients" className="font-ls-serif text-2xl leading-tight">
-            Ingredients
-          </h2>
+          {/* Serves − 8 + on the heading's line (student, Nov 28); needs a ScaleProvider on the page. */}
+          <div className="flex flex-wrap items-center gap-x-1 gap-y-1">
+            <h2 id="ingredients" className="font-ls-serif text-2xl leading-tight">
+              Ingredients
+            </h2>
+            <div className="ml-auto">
+              <ScaleControl />
+            </div>
+          </div>
+          <ScaleNote />
           <IngredientList ingredients={recipe.ingredients} cookName={cookName} />
         </section>
       )}

@@ -5,6 +5,7 @@ import { updateIngredients } from "@/app/actions";
 import type { Recipe } from "@/lib/ai/schema";
 import type { ActionState } from "@/lib/types";
 import { IngredientList } from "./IngredientList";
+import { ScaleControl, ScaleNote } from "./Scale";
 import { PencilButton } from "./InlineEdit";
 import { BulkMoveBar, PartSelect, PartsBar, RowCheck } from "./Parts";
 import { Button, ErrorNote, eyebrow, fieldClass, focusRing, Spinner, textLink } from "./ui";
@@ -55,12 +56,20 @@ export function EditableIngredients({
 
   return (
     <section aria-labelledby="ingredients" className="space-y-2">
-      <div className="flex items-center gap-1">
+      {/* Serves − 8 + sits on the heading's line, at the right (student, Nov 28). Hidden
+          while editing: the form edits the original amounts. */}
+      <div className="flex flex-wrap items-center gap-x-1 gap-y-1">
         <h2 id="ingredients" className="font-ls-serif text-2xl leading-tight">
           Ingredients
         </h2>
         {!editing && <PencilButton ref={pencil} label="Edit ingredients" onClick={start} />}
+        {!editing && (
+          <div className="ml-auto">
+            <ScaleControl />
+          </div>
+        )}
       </div>
+      {!editing && <ScaleNote />}
 
       {!editing ? (
         <IngredientList ingredients={ingredients} cookName={cookName} />

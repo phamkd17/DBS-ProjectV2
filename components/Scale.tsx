@@ -66,7 +66,6 @@ export function ScaleControl() {
   const min = base ? n <= 1 : n <= BATCH[0];
   const max = base ? n >= Math.max(base * 10, 12) : n >= BATCH[BATCH.length - 1];
   return (
-    <div className="space-y-1">
       <div role="group" aria-label={base ? "Servings" : "Batch size"} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] text-ls-muted">
         <span>{label}</span>
         <button type="button" className={stepButton} onClick={() => step(-1)} disabled={min} aria-label={base ? "Fewer servings" : "Smaller batch"}>
@@ -89,12 +88,15 @@ export function ScaleControl() {
           </button>
         )}
       </div>
-      {/* Draft wording: for the student to review. */}
-      {factor !== 1 && (
-        <p className="text-[13px] leading-snug text-ls-muted">
-          Amounts are scaled; the instructions aren&apos;t, so check times and pan size.
-        </p>
-      )}
-    </div>
+  );
+}
+
+/** Under the Ingredients heading while scaled. Draft wording: for the student to review. */
+export function ScaleNote() {
+  if (useScaleFactor() === 1) return null;
+  return (
+    <p className="text-[13px] leading-snug text-ls-muted">
+      Amounts are scaled; the instructions aren&apos;t, so check times and pan size.
+    </p>
   );
 }
