@@ -369,7 +369,11 @@ test("core task as a new person, every screen at 390 and 1440", async ({ page, b
   await expect(ings.getByText("2/3 cup", { exact: true })).toBeVisible(); // was 1/3 cup
   await expect(mr.getByText(/the instructions aren.t, so check times/)).toBeVisible();
   await check(page, "servings-scaled", { keyboard: true });
-  await batch.getByRole("button", { name: "Reset" }).click();
+  // The control stays on the Ingredients heading line, at 390 too (student, Nov 28).
+  const hBox = (await ings.getByRole("heading", { name: "Ingredients" }).boundingBox())!;
+  const cBox = (await batch.boundingBox())!;
+  expect(Math.abs(hBox.y + hBox.height / 2 - (cBox.y + cBox.height / 2))).toBeLessThan(12);
+  await ings.getByRole("button", { name: "Reset to 1×" }).click();
   await expect(ings.getByText("1/2 gallon", { exact: true })).toBeVisible();
   await page.reload();
   await expect(mr.getByRole("group", { name: "Batch size" }).getByText("1×")).toBeVisible(); // never saved

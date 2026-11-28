@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { formatQty, scaleAmount } from "@/lib/scale";
-import { focusRing, SourceBadge } from "./ui";
+import { focusRing } from "./ui";
 
 /**
  * Adjust servings from the original recipe (student, Nov 28: scale the whole
@@ -21,7 +21,8 @@ export function ScaleProvider({
   children,
 }: {
   base: number | null;
-  /** The starting servings are the AI's suggestion: labeled Suggested (product rule 3). */
+  /** The starting servings are the AI's suggestion. Labeled Suggested in the Nutrition panel;
+   *  the student took the label off the servings control (Nov 28) to keep it on one line. */
   suggested?: boolean;
   children: ReactNode;
 }) {
@@ -61,12 +62,12 @@ const stepButton = `relative inline-flex size-7 shrink-0 cursor-pointer items-ce
 export function ScaleControl() {
   const s = useContext(ScaleContext);
   if (!s) return null;
-  const { base, suggested, n, factor, step, reset } = s;
+  const { base, n, step } = s;
   const label = base ? "Serves" : "Batch";
   const min = base ? n <= 1 : n <= BATCH[0];
   const max = base ? n >= Math.max(base * 10, 12) : n >= BATCH[BATCH.length - 1];
   return (
-      <div role="group" aria-label={base ? "Servings" : "Batch size"} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] text-ls-muted">
+      <div role="group" aria-label={base ? "Servings" : "Batch size"} className="flex items-center gap-x-2 text-[15px] text-ls-muted">
         <span>{label}</span>
         <button type="button" className={stepButton} onClick={() => step(-1)} disabled={min} aria-label={base ? "Fewer servings" : "Smaller batch"}>
           −
@@ -77,26 +78,28 @@ export function ScaleControl() {
         <button type="button" className={stepButton} onClick={() => step(1)} disabled={max} aria-label={base ? "More servings" : "Bigger batch"}>
           +
         </button>
-        {suggested && factor === 1 && <SourceBadge source="suggested" />}
-        {factor !== 1 && (
-          <button
-            type="button"
-            onClick={reset}
-            className={`-my-2 min-h-11 px-1 font-ls-sans text-[15px] text-ls-ink underline decoration-ls-rule underline-offset-4 hover:decoration-ls-ink active:text-ls-muted ${focusRing}`}
-          >
-            Reset{base ? ` to ${base}` : ""}
-          </button>
-        )}
       </div>
   );
 }
 
-/** Under the Ingredients heading while scaled. Draft wording: for the student to review. */
+/**
+ * Under the Ingredients heading while scaled, with the way back to the original
+ * (student, Nov 28: keep the control on the heading line; Reset lives here so it fits
+ * on a phone). Draft wording: for the student to review.
+ */
 export function ScaleNote() {
-  if (useScaleFactor() === 1) return null;
+  const s = useContext(ScaleContext);
+  if (!s || s.factor === 1) return null;
   return (
     <p className="text-[13px] leading-snug text-ls-muted">
-      Amounts are scaled; the instructions aren&apos;t, so check times and pan size.
+      Amounts are scaled; the instructions aren&apos;t, so check times and pan size.{" "}
+      <button
+        type="button"
+        onClick={s.reset}
+        className={`-my-3 inline-flex min-h-11 items-center px-1 align-middle font-ls-sans text-[13px] text-ls-ink underline decoration-ls-rule underline-offset-4 hover:decoration-ls-ink active:text-ls-muted ${focusRing}`}
+      >
+        {s.base ? `Reset to ${s.base} servings` : "Reset to 1×"}
+      </button>
     </p>
   );
 }
