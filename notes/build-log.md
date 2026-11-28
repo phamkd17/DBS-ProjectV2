@@ -1291,3 +1291,29 @@ Questions (answer / Use suggestion / leave blank) → Recipe page (labeled why,
 - Still visible on the verify recipe: 1/2 gallon milk as 1,816 g (≈ 1,952 g),
   about 7% low; within the eval's 35% grams tolerance. Labeled an estimate,
   with the working shown.
+- Student asks (Nov 28): remove an estimate; show the serving size in grams or
+  cups. **Remove estimate** sits beside Estimate again. n5: the AI reports a
+  serving as a kitchen measure and what the whole dish weighs; the app
+  divides (asked for a serving's grams directly, it called a 1-cup serving
+  the whole 1,945 g batch). "Count the water" made it count water as an
+  ingredient, so the rule became "what the dish would weigh on a kitchen
+  scale". Eval adds a short-measure check and servings × serving ≈ the dish:
+  **46/46 three runs in a row**. Soup still comes out light (1,170–1,250 g vs
+  ~1,750 g), just inside ±35%.
+
+## Nov 28 — Adjust servings (scale the recipe)
+- The student chose "scale the whole recipe" (over nutrition-only, or saving
+  as an iteration). `components/Scale.tsx`: `ScaleProvider` + "Serves − 8 +"
+  under the title; starts from the estimate's servings (labeled Suggested
+  when the AI picked them); without an estimate it's a batch size (¼×–4×).
+  Display only: nothing is saved; Reset goes back; also on shared links.
+- `lib/scale.ts`: scales the leading number (fractions, mixed numbers,
+  ranges, ½-style characters) and weights in parentheses ("1 can (14 oz)" →
+  "2 cans (28 oz)"; "(9-inch)" is left alone); kitchen fractions under 10;
+  small amounts move to smaller spoons (1/3 cup × ½ → 2 2/3 tbsp); cup/cups
+  agree with the number. Instructions aren't scaled (a note says so).
+- The nutrition panel follows: "makes N" and the whole-recipe calories scale;
+  a serving stays the same size.
+- Bug found by verify: resetting the scale by remounting the page section
+  closed the Nutrition panel right after Estimate; it now resets in place.
+
