@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { estimateRecipeNutrition, removeNutrition } from "@/app/actions";
 import type { Nutrition } from "@/lib/ai/nutrition";
 import type { Per100g } from "@/lib/ai/usda";
+import { useScaleFactor } from "./Scale";
 import { AiBadge, Button, Chevron, eyebrow, focusRing, formatDate, SourceBadge, Spinner, textLink } from "@/components/ui";
 
 // Draft wording throughout: for the student to review.
@@ -36,8 +37,11 @@ export function NutritionPanel({
   stale: boolean;
 }) {
   const [state, action, pending] = useActionState(estimateRecipeNutrition.bind(null, recipeId, iterationId), {});
-  const per = nutrition?.servings ?? 1;
-  const perServing = (k: keyof Per100g) => (nutrition ? nutrition.total[k] / per : 0);
+  // Servings scale the recipe (Scale.tsx): a serving stays the same size, there are just more or fewer.
+  const factor = useScaleFactor();
+  const servings = nutrition?.servings ? Math.round(nutrition.servings * factor) : null;
+  const perServing = (k: keyof Per100g) =>
+    !nutrition ? 0 : nutrition.servings ? nutrition.total[k] / nutrition.servings : nutrition.total[k] * factor;
   // Serving size as a kitchen measure and its weight, e.g. "1 cup (about 245 g)" (student, Nov 28).
   const grams = nutrition?.serving_grams ? `about ${nutrition.serving_grams.toLocaleString()} g` : "";
   const servingSize = nutrition?.serving_size
@@ -92,14 +96,17 @@ export function NutritionPanel({
               </p>
             )}
             <div className="space-y-2">
-              <p className="flex flex-wrap items-center gap-2 text-[15px]">
-                {nutrition.servings ? (
+              <p className="text-[15px] leading-relaxed">
+                {servings ? (
                   <>
-                    <span>
-                      Per serving{servingSize && <>: <span className="font-medium">{servingSize}</span></>} · makes{" "}
-                      {nutrition.servings}
+                    Per serving{servingSize && <>: <span className="font-medium">{servingSize}</span></>}{" "}
+                    {/* "makes 8 Suggested" stays together (it wrapped apart on phones). */}
+                    <span className="whitespace-nowrap">
+                      · makes {servings}
+                      {nutrition.servings_source === "suggested" && factor === 1 && (
+                        <span className="ml-2 align-[1px]"><SourceBadge source="suggested" /></span>
+                      )}
                     </span>
-                    {nutrition.servings_source === "suggested" && <SourceBadge source="suggested" />}
                   </>
                 ) : (
                   "Whole recipe"
@@ -116,8 +123,8 @@ export function NutritionPanel({
                   </div>
                 ))}
               </dl>
-              {nutrition.servings && (
-                <p className="text-[15px] text-ls-muted">Whole recipe: {fmt(nutrition.total.kcal, "kcal")} kcal</p>
+              {servings && (
+                <p className="text-[15px] text-ls-muted">Whole recipe: {fmt(nutrition.total.kcal * factor, "kcal")} kcal</p>
               )}
             </div>
 

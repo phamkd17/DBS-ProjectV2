@@ -357,6 +357,23 @@ test("core task as a new person, every screen at 390 and 1440", async ({ page, b
   await nut.getByRole("button", { name: "Remove estimate" }).click();
   await expect(nut.getByRole("button", { name: "Estimate nutrition" })).toBeVisible(); // back to the start
 
+  // ---- Adjust servings: scale the whole recipe, display only (student, Nov 28) ----
+  // With an estimate it's "Serves − 8 +"; with none (removed above) it's a batch size.
+  const batch = mr.getByRole("group", { name: "Batch size" });
+  await expect(batch.getByText("1×")).toBeVisible();
+  await batch.getByRole("button", { name: "Bigger batch" }).click(); // 1.5×
+  await batch.getByRole("button", { name: "Bigger batch" }).click(); // 2×
+  await expect(batch.getByText("2×")).toBeVisible();
+  const ings = mr.getByRole("region", { name: "Ingredients" });
+  await expect(ings.getByText("1 gallon", { exact: true })).toBeVisible(); // was 1/2 gallon
+  await expect(ings.getByText("2/3 cup", { exact: true })).toBeVisible(); // was 1/3 cup
+  await expect(mr.getByText(/the instructions aren.t, so check times/)).toBeVisible();
+  await check(page, "servings-scaled", { keyboard: true });
+  await batch.getByRole("button", { name: "Reset" }).click();
+  await expect(ings.getByText("1/2 gallon", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(mr.getByRole("group", { name: "Batch size" }).getByText("1×")).toBeVisible(); // never saved
+
   // ---- Dish photo beside the title and ingredients, with cropping (student, Nov 28) ----
   await expect(mr.getByRole("button", { name: "Add dish photo" })).toBeVisible();
   const dishInput = mr.locator('input[type="file"][aria-label="Dish photo"]');

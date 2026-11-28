@@ -22,6 +22,7 @@ import { AllNotesProvider, AllNotesSwitch } from "@/components/RecipeExtras";
 import { recipeHasNotes } from "@/components/IngredientList";
 import { MAX_PHOTOS_PER_ENTRY, photosFor } from "@/lib/photos";
 import { NutritionPanel } from "@/components/NutritionPanel";
+import { ScaleProvider } from "@/components/Scale";
 import { ingredientsKey } from "@/lib/ai/nutrition";
 import type { TagRow } from "@/lib/types";
 
@@ -107,6 +108,11 @@ export default async function RecipePage({ params, searchParams }: PageProps<"/r
 
   return (
     <AllNotesProvider>
+    {/* Servings scale the amounts and the nutrition; starts from the estimate's servings and
+        resets when you switch iteration or re-estimate (student, Nov 28). */}
+    <ScaleProvider key={selected?.id ?? "original"} base={shown!.nutrition?.servings ?? null}
+      suggested={shown!.nutrition?.servings_source === "suggested"}
+    >
     <main className="space-y-6">
       {/* Breadcrumb and the "All notes" switch share one line; the recipe's name is the title below (student, Nov 28). */}
       {/* The breadcrumb is replaced by the iteration control (student, Nov 28): tap it to open
@@ -220,6 +226,7 @@ export default async function RecipePage({ params, searchParams }: PageProps<"/r
       </div>
 
     </main>
+    </ScaleProvider>
     </AllNotesProvider>
   );
 }

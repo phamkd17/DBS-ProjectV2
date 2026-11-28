@@ -2,6 +2,7 @@ import type { Recipe } from "@/lib/ai/schema";
 import { SourceBadge } from "./ui";
 import { groupByPart } from "@/lib/types";
 import { IngredientNote } from "./RecipeExtras";
+import { ScaledAmount } from "./Scale";
 
 // History sentences the app appends when someone edits an ingredient.
 const HISTORY = /(Changed from “[^”]*” \([^)]*\) on [^.]*\.|Renamed from “[^”]*” on [^.]*\.|Amount added on [^.]*\.|Added on [^.]*\.)/g;
@@ -53,7 +54,7 @@ export function IngredientList({ ingredients, cookName }: { ingredients: Recipe[
               const { rest, history } = splitNote(ing.note);
               const line = (
                 <p className="text-base">
-                  {ing.amount ? <span className="font-medium">{ing.amount} </span> : null}
+                  {ing.amount ? <span className="font-medium"><ScaledAmount amount={ing.amount} /> </span> : null}
                   {ing.item}
                   {!ing.amount && <span className="text-ls-muted"> · amount not stated</span>}
                 </p>

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { auth } from "@clerk/nextjs/server";
 import { RecipeView } from "@/components/RecipeView";
+import { ScaleProvider } from "@/components/Scale";
+import type { RecipeRow } from "@/lib/types";
 import { eyebrow, LinkButton } from "@/components/ui";
 import type { Recipe } from "@/lib/ai/schema";
 import { supabaseAnon } from "@/lib/supabase/server";
@@ -47,7 +49,12 @@ export default async function SharedRecipePage({ params }: PageProps<"/s/[token]
       <p className={eyebrow}>
         Someone sent you this recipe{shared.cook_name ? `, from ${shared.cook_name}'s kitchen notes` : ""}.
       </p>
-      <RecipeView recipe={shared.recipe} transcript={shared.transcript} cookName={shared.cook_name} />
+      <ScaleProvider
+        base={(shared.recipe as NonNullable<RecipeRow["recipe"]>).nutrition?.servings ?? null}
+        suggested={(shared.recipe as NonNullable<RecipeRow["recipe"]>).nutrition?.servings_source === "suggested"}
+      >
+        <RecipeView recipe={shared.recipe} transcript={shared.transcript} cookName={shared.cook_name} />
+      </ScaleProvider>
       <SaveCopy token={token} signedIn={!!userId} />
     </main>
   );
