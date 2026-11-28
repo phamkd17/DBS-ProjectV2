@@ -98,7 +98,8 @@ export function ScaledAmount({ amount, index }: { amount: string; index?: number
   if (s.units === "grams") return <>{fmtGrams(g * factor)}</>;
   return (
     <>
-      {written} <span className="font-normal text-ls-muted">({fmtGrams(g * factor)})</span>
+      {/* Grams first, the volume in parentheses (student, Nov 28). */}
+      {fmtGrams(g * factor)} <span className="font-normal text-ls-muted">({written})</span>
     </>
   );
 }

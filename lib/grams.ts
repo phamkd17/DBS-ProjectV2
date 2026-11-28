@@ -13,9 +13,40 @@ const norm = (s: string) =>
     .replace(/[^a-z0-9/½⅓⅔¼¾⅛]+/g, " ")
     .trim();
 
-/** One entry per recipe ingredient (same order): grams for the whole recipe, or null. */
+const lineKey = (i: { amount: string; item: string }) => `${i.amount.trim()}|${i.item.trim()}`.toLowerCase();
+
+/**
+ * One entry per recipe ingredient (same order): grams for the whole recipe, or null.
+ * After an edit the estimate is out of date, but the ingredients you didn't change keep
+ * their grams (student, Nov 28: the switch disappeared while editing). Changed ones show
+ * as written until the next estimate.
+ */
 export function ingredientGrams(recipe: Pick<Recipe, "ingredients">, nutrition: Nutrition | null | undefined): (number | null)[] | null {
-  if (!nutrition || nutrition.for_ingredients !== ingredientsKey(recipe)) return null; // none, or out of date
+  if (!nutrition) return null;
+  if (nutrition.for_ingredients === ingredientsKey(recipe)) return matchGrams(recipe.ingredients, nutrition);
+  // Out of date: work out the grams for the ingredients the estimate was made from…
+  const old = nutrition.for_ingredients
+    .split("\n")
+    .filter(Boolean)
+    .map((l) => {
+      const [amount, ...rest] = l.split("|");
+      return { amount, item: rest.join("|") };
+    });
+  const oldGrams = matchGrams(old, nutrition);
+  if (!oldGrams) return null;
+  // …then carry them over to the ingredients that are exactly the same now.
+  const taken = new Set<number>();
+  const out = recipe.ingredients.map((ing) => {
+    const j = old.findIndex((o, k) => !taken.has(k) && lineKey(o) === lineKey(ing));
+    if (j < 0) return null;
+    taken.add(j);
+    return oldGrams[j];
+  });
+  return out.some((g) => g !== null) ? out : null;
+}
+
+function matchGrams(ingredients: { amount: string; item: string }[], nutrition: Nutrition): (number | null)[] | null {
+  const recipe = { ingredients };
   const out: (number | null)[] = recipe.ingredients.map(() => null);
   const used = new Set<number>();
   // The estimate names each ingredient "as written" ("1/2 gallon whole milk"). Exact

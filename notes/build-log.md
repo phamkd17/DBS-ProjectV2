@@ -1325,7 +1325,11 @@ Questions (answer / Use suggestion / leave blank) → Recipe page (labeled why,
 - The grams come from the nutrition estimate (each ingredient's USDA-based weight), so
   the switch only appears when there's an estimate made from the current ingredients.
   Ingredients the estimate didn't weigh, and amounts already in grams, stay as written.
-  Grams follow the servings scale. Labeled "Units:"; **Grams is the default** (student);
+  Both reads "1,816 g (1/2 gallon) whole milk": grams first, the volume in parentheses
+  (student). Grams follow the servings scale. Labeled "Units:"; **Grams is the default** (student);
   a different choice is remembered on the device.
+- After an ingredient edit the estimate is out of date; the switch first disappeared
+  (student asked why). Now ingredients that didn't change keep their grams and edited
+  ones show as written until "Estimate again".
 - Matching an estimate line to an ingredient: exact "amount item" first, then the
   closest line containing the ingredient's name (`lib/grams.ts`).
