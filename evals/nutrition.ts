@@ -68,7 +68,7 @@ const CASES: Case[] = [
     // sugar 200 g × 387 = 774; eggs 250 g × 143 = 358; condensed 397 g × 321 = 1274;
     // evaporated ~370 g × 134 ≈ 496; vanilla 4 g × 288 ≈ 12. Total ≈ 2914.
     expect: [
-      { re: /^sugar/i, grams: 200, food: /sugar/i },
+      { re: /(^|\s)sugar$/i, grams: 200, food: /sugar/i },
       { re: /egg/i, grams: 250, food: /egg/i },
       { re: /condensed/i, grams: 397, food: /condensed/i },
       { re: /evaporated/i, grams: 370, food: /evaporated/i },
@@ -184,7 +184,7 @@ async function main() {
   const all = results.flatMap((r) => r.checks);
   const must = all.filter((c) => c.must);
   console.log(`\n${all.filter((c) => c.pass).length}/${all.length} checks · must-pass ${must.filter((c) => c.pass).length}/${must.length}`);
-  const model = process.env.GEMINI_MODEL ?? "unknown";
+  const model = process.env.NUTRITION_MODEL || "gemini-3.5-flash-lite";
   mkdirSync(join(__dirname, "results"), { recursive: true });
   const file = join(__dirname, "results", `${new Date().toISOString().replace(/[:.]/g, "-")}_nutrition_${NUTRITION_PROMPT_VERSION}_${model}.json`);
   writeFileSync(file, JSON.stringify({ model, version: NUTRITION_PROMPT_VERSION, results }, null, 2));

@@ -42,7 +42,7 @@ export function NutritionPanel({
   const estimateButton = (label: string, variant: "secondary" | "quiet") => (
     <form action={action} className="flex flex-wrap items-center gap-x-3 gap-y-2">
       <Button variant={variant} disabled={pending} aria-busy={pending} className={variant === "secondary" ? "min-h-10 px-4" : "-ml-3"}>
-        {pending && <Spinner />} {pending ? "Estimating… about 30 seconds" : label}
+        {pending && <Spinner />} {pending ? "Estimating…" : label}
       </Button>
       {variant === "secondary" && !pending && <AiBadge />}
       {state.error && (

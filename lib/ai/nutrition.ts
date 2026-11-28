@@ -13,7 +13,7 @@
  *
  * Every Gemini round is one AI request toward the per-user limit.
  */
-import { ApiError, FunctionCallingConfigMode, type Content, type FunctionDeclaration, type Part } from "@google/genai";
+import { ApiError, FunctionCallingConfigMode, ThinkingLevel, type Content, type FunctionDeclaration, type Part } from "@google/genai";
 import { z } from "zod";
 import { aiCacheGet, aiCacheKey, aiCacheSet } from "./cache";
 import { getConfig, ModelError, RateLimitError } from "./pipeline";
@@ -135,7 +135,15 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
 async function callModel(contents: Content[], onlyReport: boolean, beforeCall?: () => Promise<void>) {
-  const { ai, model, thinkingLevel } = getConfig();
+  const { ai } = getConfig();
+  // A "lite" model for this job (Nov 28): on the eval it scored the same as
+  // gemini-3.5-flash (34/34) in ~3 s instead of 2–5 minutes, and it was
+  // answering while 3.5-flash returned 503 "high demand". NUTRITION_MODEL overrides.
+  const model = process.env.NUTRITION_MODEL || "gemini-3.5-flash-lite";
+  // Matching foods and converting amounts doesn't need deep thinking, and the
+  // default level made one estimate take 2–4 minutes. NUTRITION_THINKING overrides.
+  const level = (process.env.NUTRITION_THINKING ?? "LOW").toUpperCase();
+  const thinkingLevel = level in ThinkingLevel ? (level as ThinkingLevel) : ThinkingLevel.LOW;
   const config = {
     systemInstruction: NUTRITION_SYSTEM,
     temperature: 0.2,
