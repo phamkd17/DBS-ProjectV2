@@ -20,7 +20,7 @@ import { getConfig, ModelError, RateLimitError } from "./pipeline";
 import { jsonSchemaFor, type Recipe } from "./schema";
 import { NUTRIENTS, searchFood, type Per100g, type UsdaFood } from "./usda";
 
-export const NUTRITION_PROMPT_VERSION = "n3";
+export const NUTRITION_PROMPT_VERSION = "n4";
 const MAX_ROUNDS = 5; // the last round may only report
 const MAX_SEARCHES = 40; // per estimate, to protect the USDA limit
 const MAX_GRAMS = 10_000; // one ingredient in a home recipe
@@ -62,7 +62,9 @@ const ReportArgs = z.object({
         ingredient: z.string().describe("The ingredient as written in the recipe."),
         fdc_id: z.number().int().describe("The fdc_id of the USDA food it matches. Must come from a search_food result."),
         grams: z.number().describe("How many grams of it the whole recipe uses."),
-        grams_basis: z.string().describe('How you got the grams, e.g. "2 eggs × 50 g (USDA: 1 egg = 50 g)" or "1 cup sugar ≈ 200 g".'),
+        grams_basis: z
+          .string()
+          .describe('One short line (under 60 characters), just the conversion, e.g. "2 eggs × 50 g (USDA)" or "1 cup ≈ 200 g". No working out.'),
       }),
     )
     .describe("Every ingredient you counted."),
@@ -70,7 +72,7 @@ const ReportArgs = z.object({
     .array(
       z.object({
         ingredient: z.string(),
-        reason: z.string().describe('Short, e.g. "no amount", "removed before serving", "no calories".'),
+        reason: z.string().describe('2 to 4 words, e.g. "no amount", "removed before serving", "no calories".'),
       }),
     )
     .describe("Every ingredient you didn't count, and why."),
@@ -108,7 +110,8 @@ Rules:
 3. Convert each amount to grams for the whole recipe. Use a USDA portion weight when one fits ("1 egg = 50 g"); otherwise use a standard kitchen conversion. Say how in grams_basis.
 4. Don't invent amounts. Skip an ingredient, with a short reason, when it has no amount ("salt to taste"), is removed before eating (bay leaf, bones, a marinade you throw away), or has no calories (water, ice).
 5. servings: use the recipe's own number if it gives one (servings_source "cook"). Otherwise suggest a reasonable number (servings_source "suggested").
-6. Every ingredient goes in items or skipped, exactly once.`;
+6. Every ingredient goes in items or skipped, exactly once.
+7. Work things out before you report. In the report, grams is your final number, grams_basis is one short line that gives that same number, and a skip reason is 2 to 4 words. People read these on a phone.`;
 
 export function nutritionUser(r: Pick<Recipe, "ingredients" | "steps">) {
   const ings = r.ingredients

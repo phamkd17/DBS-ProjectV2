@@ -152,6 +152,29 @@ async function runCase(c: Case) {
       detail: it ? `${it.grams} g: ${it.grams_basis}` : "not counted",
     });
   }
+  // Read on a phone (found in the n3 screenshots: the lite model wrote its working out).
+  const rambling = [
+    ...n.items.filter((i) => i.grams_basis.length > 80 || /\b(wait|let's|actually|hmm)\b/i.test(i.grams_basis)).map((i) => i.grams_basis),
+    ...n.skipped.filter((s) => s.reason.length > 40).map((s) => s.reason),
+  ];
+  checks.push({
+    name: `${L}: explanations are short (basis ≤ 80 chars, reason ≤ 40, no working out)`,
+    pass: rambling.length === 0,
+    detail: rambling.map((r) => r.slice(0, 60)).join(" | ") || undefined,
+  });
+  // The grams match the explanation: some number in it, or some "a × b" in it, is within 5%.
+  const mismatch = n.items.filter((i) => {
+    const t = i.grams_basis.replace(/,/g, "");
+    const nums = (t.match(/\d+(\.\d+)?/g) ?? []).map(Number);
+    const products = [...t.matchAll(/(\d+(?:\.\d+)?)[^×*]*?[×*]\s*(\d+(?:\.\d+)?)/g)].map((m) => Number(m[1]) * Number(m[2]));
+    const close = (x: number) => Math.abs(x - i.grams) <= Math.max(1, i.grams * 0.05);
+    return nums.length > 0 && !nums.some(close) && !products.some(close);
+  });
+  checks.push({
+    name: `${L}: grams agree with the explanation`,
+    pass: mismatch.length === 0,
+    detail: mismatch.map((i) => `${i.grams} g vs "${i.grams_basis}"`).join(" | ") || undefined,
+  });
   checks.push({
     name: `${L}: total ≈ ${c.kcal} kcal (±${c.kcalTolerance * 100}%)`,
     pass: within(n.total.kcal, c.kcal, c.kcalTolerance),
