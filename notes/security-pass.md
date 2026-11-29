@@ -129,3 +129,15 @@ table and actions, the summary page, and the logo/icon.
 - Nov 28, n7 kitchen measures: a new model-written string (`volume`) is stored and shown.
   The server keeps it only for gram amounts and only if it matches a short measure pattern
   (a number, then a unit word or two, ≤ 24 chars); React escapes it. No new entry point.
+
+## Pre-fair check (Nov 28)
+
+- **Supabase:** project active and healthy. Performance advisor: nothing.
+- **Security advisor: 3 warnings, all intended.** `get_shared_recipe` (anyone, incl.
+  signed out) and `save_shared_recipe` (signed in) are `SECURITY DEFINER`: they are
+  the share link's one narrow door. Read their definitions: `get_shared_recipe`
+  returns one recipe only for its exact `share_token` (a random UUID) and only when
+  it's ready; `save_shared_recipe` refuses anyone not signed in and copies only rows
+  of the same owner; both set `search_path` to `''`. No change needed.
+- **Live site:** home, sign-in, and a share link with a wrong token load (the wrong
+  token shows nothing); a recipe id that isn't yours returns 404. v1 still loads.
