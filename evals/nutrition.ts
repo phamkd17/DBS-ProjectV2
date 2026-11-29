@@ -25,13 +25,15 @@ type Case = {
   kcal: number;
   kcalTolerance: number;
   servings?: number; // stated by the cook
+  /** Written only as a weight, with no measure in the recipe: the AI's kitchen measure (n7). */
+  volumes?: { re: RegExp; unit: RegExp; min: number; max: number }[];
   /** Skipped ingredients that have an amount still get a weight, for Units (n6). */
   skippedGrams?: { re: RegExp; grams: number }[];
   /** The finished dish's weight in grams (water included, less what cooks away), worked out by hand. */
   dishGrams: number;
 };
 
-const ing = (amount: string, item: string): Recipe["ingredients"][number] => ({ item, amount, source: "cook", note: "", from_answers: [] });
+const ing = (amount: string, item: string, note = ""): Recipe["ingredients"][number] => ({ item, amount, source: "cook", note, from_answers: [] });
 const step = (text: string): Recipe["steps"][number] => ({ text, from_answers: [], why: [], dials: [] });
 
 const CASES: Case[] = [
@@ -114,7 +116,53 @@ const CASES: Case[] = [
     kcalTolerance: 0.25,
     dishGrams: 1750, // oil + onion + tomatoes + 4 cups water (≈ 1,990 g), some simmered off
   },
+  {
+    // The student's custard (Nov 28): written in grams, the cook's volume in some notes.
+    name: "custard",
+    recipe: {
+      title: "Custard",
+      ingredients: [
+        ing("45 g", "egg yolks", "Equivalent to 3 egg yolks"),
+        ing("160 g", "whole eggs", "Approximately 3 whole eggs"),
+        ing("15 g", "bourbon", "1 tbsp"),
+        ing("100 g", "white sugar", "1/2 cup"),
+        ing("2 g", "vanilla extract"),
+        ing("600 g", "whole milk"),
+      ],
+      steps: [
+        step("Warm the milk."),
+        step("Whisk the yolks, eggs, sugar, bourbon, and vanilla, then whisk in the warm milk."),
+        step("Bake in a water bath at 325°F for 40 minutes."),
+      ],
+    },
+    // yolks 45 × 322 = 145; eggs 160 × 143 = 229; bourbon 15 × 250 = 38; sugar 100 × 387 = 387;
+    // vanilla 2 × 288 = 6; milk 600 × 61 = 366. Total ≈ 1171.
+    expect: [
+      { re: /yolk/i, grams: 45, food: /egg/i },
+      { re: /whole egg/i, grams: 160, food: /egg/i },
+      { re: /sugar/i, grams: 100, food: /sugar/i },
+      { re: /milk/i, grams: 600, food: /milk/i },
+    ],
+    mustSkip: [],
+    // No measure in the recipe: 2 g vanilla ≈ 1/2 tsp (4.2 g/tsp); 600 g milk ≈ 2 1/2 cups (244 g/cup).
+    volumes: [
+      { re: /vanilla/i, unit: /tsp|teaspoon/i, min: 0.25, max: 1 },
+      { re: /milk/i, unit: /cup/i, min: 2, max: 3 },
+    ],
+    kcal: 1171,
+    kcalTolerance: 0.2,
+    dishGrams: 880, // ≈ 922 g of ingredients, a little lost in the bake
+  },
 ];
+
+/** "2 1/2 cups" → 2.5, "1/2 tsp" → 0.5. */
+const leadingNumber = (v: string) => {
+  const m = v.trim().replace(/^about\s+/i, "").match(/^(\d+)(?:\s+(\d+)\/(\d+)|\/(\d+)|\.(\d+))?/);
+  if (!m) return NaN;
+  if (m[2]) return Number(m[1]) + Number(m[2]) / Number(m[3]);
+  if (m[4]) return Number(m[1]) / Number(m[4]);
+  return Number(m[5] ? `${m[1]}.${m[5]}` : m[1]);
+};
 
 const within = (got: number, want: number, tol: number) => Math.abs(got - want) <= want * tol;
 
@@ -147,6 +195,26 @@ async function runCase(c: Case) {
       detail: counted ? `counted ${counted.grams} g` : n.skipped.find((s) => re.test(s.ingredient))?.reason,
     });
   }
+  // n7: a kitchen measure only for amounts written as a weight with none in the recipe.
+  for (const e of c.volumes ?? []) {
+    const it = [...n.items, ...n.skipped].find((x) => e.re.test(x.ingredient));
+    const v = it?.volume ?? "";
+    const q = leadingNumber(v);
+    checks.push({
+      name: `${L}: ${e.re.source} gets a kitchen measure (${e.min}–${e.max} ${e.unit.source})`,
+      pass: e.unit.test(v) && q >= e.min && q <= e.max,
+      detail: v || "none",
+    });
+  }
+  const notWeights = n.items.filter((i) => {
+    const r = c.recipe.ingredients.find((x) => i.ingredient.toLowerCase().includes(x.item.toLowerCase()));
+    return r && !/^\D*[\d./\s-]+\s*(g|kg)\b/i.test(r.amount) && i.volume;
+  });
+  checks.push({
+    name: `${L}: no made-up measure for amounts already in kitchen measures`,
+    pass: notWeights.length === 0,
+    detail: notWeights.map((i) => `${i.ingredient}: ${i.volume}`).join(", ") || undefined,
+  });
   for (const e of c.skippedGrams ?? []) {
     const s = n.skipped.find((x) => e.re.test(x.ingredient));
     checks.push({

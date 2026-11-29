@@ -179,6 +179,8 @@ export function showAmount(o: {
   units: Units;
   factor: number;
   grams?: number | null;
+  /** The AI's kitchen measure for an amount written only as a weight (n7+). */
+  aiVolume?: string | null;
   weighed: boolean;
 }): { main: string; paren?: string; hideNote?: boolean } {
   const { amount, note = "", item = "", units, factor } = o;
@@ -191,10 +193,16 @@ export function showAmount(o: {
     const v = scaleAmount(dual.volume, factor);
     return units === "grams" ? { main: w } : units === "volume" ? { main: v } : { main: w, paren: v };
   }
-  // 2. Grams in the amount, the volume in the note ("15 g", note "1 tbsp").
+  // 2. Grams in the amount, the volume in the note ("15 g", note "1 tbsp"); without one,
+  //    the AI's measure, marked "≈" (it's a conversion, not the cook's): "2 g (≈ 1/2 tsp)".
   if (weightIn(amount, "metric")) {
     const nv = volumeFromNote(note, item);
-    if (!nv || units === "grams") return { main: written };
+    if (units === "grams") return { main: written };
+    if (!nv && o.aiVolume) {
+      const v = `≈ ${scaleAmount(o.aiVolume, factor)}`;
+      return units === "volume" ? { main: v } : { main: written, paren: v };
+    }
+    if (!nv) return { main: written };
     const v = scaleAmount(nv.measure, factor);
     return units === "volume" ? { main: v, hideNote: nv.whole } : { main: written, paren: v, hideNote: nv.whole };
   }

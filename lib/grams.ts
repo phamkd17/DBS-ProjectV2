@@ -21,7 +21,9 @@ const lineKey = (i: { amount: string; item: string }) => `${i.amount.trim()}|${i
  * their grams (student, Nov 28: the switch disappeared while editing). Changed ones show
  * as written until the next estimate.
  */
-export function ingredientGrams(recipe: Pick<Recipe, "ingredients">, nutrition: Nutrition | null | undefined): (number | null)[] | null {
+export type Weight = { grams: number; volume?: string };
+
+export function ingredientGrams(recipe: Pick<Recipe, "ingredients">, nutrition: Nutrition | null | undefined): (Weight | null)[] | null {
   if (!nutrition) return null;
   if (nutrition.for_ingredients === ingredientsKey(recipe)) return matchGrams(recipe.ingredients, nutrition);
   // Out of date: work out the grams for the ingredients the estimate was made from…
@@ -45,9 +47,9 @@ export function ingredientGrams(recipe: Pick<Recipe, "ingredients">, nutrition: 
   return out.some((g) => g !== null) ? out : null;
 }
 
-function matchGrams(ingredients: { amount: string; item: string }[], nutrition: Nutrition): (number | null)[] | null {
+function matchGrams(ingredients: { amount: string; item: string }[], nutrition: Nutrition): (Weight | null)[] | null {
   const recipe = { ingredients };
-  const out: (number | null)[] = recipe.ingredients.map(() => null);
+  const out: (Weight | null)[] = recipe.ingredients.map(() => null);
   // Counted ingredients, then skipped ones that have a weight (vanilla, water: n6+).
   const weighed = [...nutrition.items, ...nutrition.skipped.filter((s): s is typeof s & { grams: number } => !!s.grams)];
   const used = new Set<number>();
@@ -70,7 +72,8 @@ function matchGrams(ingredients: { amount: string; item: string }[], nutrition: 
       });
       if (best >= 0) {
         used.add(best);
-        out[i] = weighed[best].grams;
+        const { grams, volume } = weighed[best];
+        out[i] = volume ? { grams, volume } : { grams };
       }
     });
   }

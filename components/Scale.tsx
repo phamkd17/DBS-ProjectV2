@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { fmtGrams, formatQty, showAmount, type Units } from "@/lib/scale";
+import type { Weight } from "@/lib/grams";
 import { IngredientNote } from "./RecipeExtras";
 import { focusRing } from "./ui";
 
@@ -29,6 +30,8 @@ type Scale = {
   reset: () => void;
   /** Whole-recipe grams per ingredient (from the nutrition estimate), or null if there are none. */
   grams: (number | null)[] | null;
+  /** The AI's kitchen measure for amounts written only as a weight (n7+), shown with "≈". */
+  volumes: (string | null)[] | null;
   units: Units;
   setUnits: (u: Units) => void;
   /** One serving from the estimate: "1 cup", about 238 g. It stays the same size when you scale. */
@@ -39,12 +42,13 @@ const ScaleContext = createContext<Scale | null>(null);
 export function ScaleProvider({
   base,
   suggested = false,
-  grams = null,
+  weights = null,
   serving = null,
   children,
 }: {
   serving?: { size?: string; grams?: number | null; kcal?: number | null } | null;
-  grams?: (number | null)[] | null;
+  /** Per ingredient, from the nutrition estimate (lib/grams.ts). */
+  weights?: (Weight | null)[] | null;
   base: number | null;
   /** The starting servings are the AI's suggestion. Labeled Suggested in the Nutrition panel;
    *  the student took the label off the servings control (Nov 28) to keep it on one line. */
@@ -60,6 +64,8 @@ export function ScaleProvider({
     setN(base ?? 1);
   }
   const factor = base ? n / base : n;
+  const grams = weights ? weights.map((w) => w?.grams ?? null) : null;
+  const volumes = weights ? weights.map((w) => w?.volume ?? null) : null;
   // Weight and volume (Both) by default (student, Nov 28); a different choice is remembered on the device.
   const [units, setUnitsState] = useState<Units>("both");
   useEffect(() => {
@@ -78,7 +84,7 @@ export function ScaleProvider({
       return BATCH[Math.min(Math.max(0, i), BATCH.length - 1)];
     });
   return (
-    <ScaleContext.Provider value={{ factor, base, suggested, n, step, reset: () => setN(base ?? 1), grams, units: grams ? units : "volume", setUnits, serving }}>{children}</ScaleContext.Provider>
+    <ScaleContext.Provider value={{ factor, base, suggested, n, step, reset: () => setN(base ?? 1), grams, volumes, units: grams ? units : "volume", setUnits, serving }}>{children}</ScaleContext.Provider>
   );
 }
 
@@ -97,6 +103,7 @@ export function ScaledAmount({ amount, index, note = "", item = "" }: { amount: 
     units: s?.units ?? "volume",
     factor: s?.factor ?? 1,
     grams: index !== undefined ? s?.grams?.[index] : null,
+    aiVolume: index !== undefined ? s?.volumes?.[index] : null,
     weighed: !!s?.grams,
   });
   return paren ? (

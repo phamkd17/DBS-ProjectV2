@@ -1373,5 +1373,14 @@ Questions (answer / Use suggestion / leave blank) → Recipe page (labeled why,
   grams win over the estimate's. "1 can (14 oz)" is a can size, not grams, and stays.
   All the rules are one pure function (`showAmount` in `lib/scale.ts`) with unit tests:
   `npm test` (`tests/scale.test.ts`).
+- Amounts written only in grams, with no measure anywhere ("2 g vanilla"): prompt n7 asks
+  the estimate for a kitchen measure; shown with "≈" because it's the AI's conversion, not
+  the cook's: "2 g (≈ 1/2 tsp)". The cook's own volume always wins. The model also offered
+  measures for amounts that already were one ("1/2 gallon" → "8 cups"), so the server keeps
+  a measure only for gram amounts, and only if it looks like one (a number, a unit, short).
+  First wording gave vanilla but not milk (its only example was small); "for EVERY amount…
+  large or small" fixed it. Eval: new custard case (the student's recipe, in grams);
+  73 checks, must-pass 12/12 on three runs (72, 73, 73). Older estimates redo themselves
+  only for recipes with a gram-only amount.
 - Matching an estimate line to an ingredient: exact "amount item" first, then the
   closest line containing the ingredient's name (`lib/grams.ts`).

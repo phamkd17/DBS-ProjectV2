@@ -53,7 +53,7 @@ export default async function SharedRecipePage({ params }: PageProps<"/s/[token]
       <ScaleProvider
         base={(shared.recipe as NonNullable<RecipeRow["recipe"]>).nutrition?.servings ?? null}
         suggested={(shared.recipe as NonNullable<RecipeRow["recipe"]>).nutrition?.servings_source === "suggested"}
-        grams={ingredientGrams(shared.recipe as Recipe, (shared.recipe as NonNullable<RecipeRow["recipe"]>).nutrition)}
+        weights={ingredientGrams(shared.recipe as Recipe, (shared.recipe as NonNullable<RecipeRow["recipe"]>).nutrition)}
         serving={(() => {
           const n = (shared.recipe as NonNullable<RecipeRow["recipe"]>).nutrition;
           return n ? { size: n.serving_size, grams: n.serving_grams, kcal: n.servings ? n.total.kcal / n.servings : null } : null;

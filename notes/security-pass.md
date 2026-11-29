@@ -125,3 +125,7 @@ table and actions, the summary page, and the logo/icon.
   needed; the client then calls the existing `estimateRecipeNutrition` action (sign-in,
   RLS-scoped load, per-user AI limits), once per ingredient list. Shared links never
   trigger it. `nutrition_off` is a flag in the owner's own recipe JSON. No new server entry point.
+
+- Nov 28, n7 kitchen measures: a new model-written string (`volume`) is stored and shown.
+  The server keeps it only for gram amounts and only if it matches a short measure pattern
+  (a number, then a unit word or two, ≤ 24 chars); React escapes it. No new entry point.

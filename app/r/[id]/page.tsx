@@ -25,6 +25,7 @@ import { NutritionPanel } from "@/components/NutritionPanel";
 import { ScaleProvider } from "@/components/Scale";
 import { ingredientsKey } from "@/lib/ai/nutrition";
 import { ingredientGrams } from "@/lib/grams";
+import { splitDual, volumeFromNote, weightIn } from "@/lib/scale";
 import type { TagRow } from "@/lib/types";
 
 // Pass 2 can take a while on the free tier.
@@ -115,7 +116,13 @@ export default async function RecipePage({ params, searchParams }: PageProps<"/r
   const autoEstimate =
     !shown!.nutrition_off &&
     shown!.ingredients.some((i) => i.amount.trim()) &&
-    (!est || est.for_ingredients !== shownKey || Number(est.version.replace(/\D/g, "")) < 6)
+    (!est ||
+      est.for_ingredients !== shownKey ||
+      Number(est.version.replace(/\D/g, "")) < 6 ||
+      // n7 adds a kitchen measure for amounts written only in grams ("2 g vanilla"): redo
+      // older estimates only for recipes that have one, to save AI requests.
+      (Number(est.version.replace(/\D/g, "")) < 7 &&
+        shown!.ingredients.some((i) => weightIn(i.amount, "metric") && !splitDual(i.amount) && !volumeFromNote(i.note ?? "", i.item))))
       ? shownKey
       : null;
 
@@ -125,7 +132,7 @@ export default async function RecipePage({ params, searchParams }: PageProps<"/r
         resets when you switch iteration or re-estimate (student, Nov 28). */}
     <ScaleProvider key={selected?.id ?? "original"} base={shown!.nutrition?.servings ?? null}
       suggested={shown!.nutrition?.servings_source === "suggested"}
-      grams={ingredientGrams(shown!, shown!.nutrition)}
+      weights={ingredientGrams(shown!, shown!.nutrition)}
       serving={
         shown!.nutrition
           ? {
