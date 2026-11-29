@@ -1,7 +1,8 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { formatQty, scaleAmount } from "@/lib/scale";
+import { formatQty, scaleAmount, volumeFromNote } from "@/lib/scale";
+import { IngredientNote } from "./RecipeExtras";
 import { focusRing } from "./ui";
 
 /**
@@ -99,12 +100,25 @@ const fmtGrams = (g: number) => `${g >= 10 ? Math.round(g).toLocaleString() : Ma
  * An amount, scaled, as volume (as written), grams, or both. Amounts already in grams,
  * and ingredients the estimate didn't weigh (vanilla bean, salt to taste), stay as written.
  */
-export function ScaledAmount({ amount, index }: { amount: string; index?: number }) {
+export function ScaledAmount({ amount, index, note = "", item = "" }: { amount: string; index?: number; note?: string; item?: string }) {
   const s = useContext(ScaleContext);
   const factor = s?.factor ?? 1;
   const written = scaleAmount(amount, factor);
+  // Written in grams, with the cook's volume in the note ("15 g", note "1 tbsp"): Both shows
+  // "15 g (1 tbsp)", Volume shows "1 tbsp" (student, Nov 28).
+  if (weightIn(amount, METRIC)) {
+    const v = s?.grams ? volumeFromNote(note, item) : null;
+    if (!s || !v || s.units === "grams") return <>{written}</>;
+    const vol = scaleAmount(v.measure, factor);
+    if (s.units === "volume") return <>{vol}</>;
+    return (
+      <>
+        {written} <span className="font-normal text-ls-muted">({vol})</span>
+      </>
+    );
+  }
   const g = index !== undefined ? s?.grams?.[index] : null;
-  if (!s || s.units === "volume" || !g || weightIn(amount, METRIC)) return <>{written}</>;
+  if (!s || s.units === "volume" || !g) return <>{written}</>;
   // Written as a weight ("5.3 to 6 oz"): there's no volume to show beside the grams (student, Nov 28).
   if (s.units === "grams" || weightIn(amount, IMPERIAL)) return <>{fmtGrams(g * factor)}</>;
   return (
@@ -112,6 +126,21 @@ export function ScaledAmount({ amount, index }: { amount: string; index?: number
       {/* Grams first, the volume in parentheses (student, Nov 28). */}
       {fmtGrams(g * factor)} <span className="font-normal text-ls-muted">({written})</span>
     </>
+  );
+}
+
+/**
+ * An ingredient's note, unless it's only the measure that's now shown beside the amount
+ * (note "1 tbsp" while Both shows "15 g (1 tbsp)"). In Grams it shows, as it did before.
+ */
+export function MeasureNote({ amount, note, item, children }: { amount: string; note: string; item: string; children: ReactNode }) {
+  const s = useContext(ScaleContext);
+  const shown = !!s?.grams && s.units !== "grams" && weightIn(amount, METRIC) && volumeFromNote(note, item)?.whole;
+  if (!note || shown) return <>{children}</>;
+  return (
+    <IngredientNote note={note} item={item}>
+      {children}
+    </IngredientNote>
   );
 }
 

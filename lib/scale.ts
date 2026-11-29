@@ -93,3 +93,36 @@ export function scaleAmount(amount: string, factor: number): string {
   const head = `${m[1] ?? ""}${formatQty(l, metric)}${h !== null ? `${m[3]}${formatQty(h, metric)}` : ""}`;
   return head + rest;
 }
+
+// ---------------------------------------------------------------------------
+// The volume for an amount written as a weight (student, Nov 28): recipes often say
+// "15 g" with the cook's "1 tbsp" in the note. Read that measure back out of the note.
+// ---------------------------------------------------------------------------
+const HEDGE = /^(?:equivalent to|equals|approximately|approx\.?|about|around|roughly|~|≈)\s*/i;
+const VOLUME_UNIT = String.raw`cups?|c\.|tbsps?|tablespoons?|tbs|T|tsps?|teaspoons?|fl\.?\s*oz|ml|milliliters?|l|liters?|litres?|pinch(?:es)?|dash(?:es)?|sticks?|cloves?|cans?|pints?|quarts?|gallons?`;
+const NOTE_MEASURE = new RegExp(String.raw`^((?:${QTY})(?:\s*(?:-|–|to)\s*(?:${QTY}))?)(?:\s*(${VOLUME_UNIT})(?=\W|$)\.?)?\s*(.*)$`);
+
+const words = (s: string) => s.toLowerCase().replace(/[^a-z ]+/g, " ").replace(/\s+/g, " ").trim().replace(/s\b/g, "");
+
+/**
+ * "1 tbsp" → "1 tbsp"; "Equivalent to 3 egg yolks" (item "Egg yolks") → "3";
+ * "1/2 cup, packed" → "1/2 cup". `whole` is true when the note is only the measure,
+ * so it can be hidden while the measure is shown beside the amount.
+ */
+export function volumeFromNote(note: string, item: string): { measure: string; whole: boolean } | null {
+  let n = note.trim();
+  for (const [u, r] of Object.entries(UNICODE)) n = n.replaceAll(u, r);
+  n = n.replace(/\s+/g, " ").trim().replace(HEDGE, "");
+  const m = n.match(NOTE_MEASURE);
+  if (!m) return null;
+  const [, qty, unit, rest] = m;
+  const tail = rest.replace(/^[,;.\s]+|[.\s]+$/g, "");
+  if (unit) return { measure: `${qty} ${unit}`, whole: tail === "" };
+  // A count: "3 egg yolks" for "Egg yolks", "3 whole eggs" for "Whole eggs".
+  const t = words(tail);
+  const it = words(item);
+  // "2 large eggs" for "Eggs" keeps its note: "large" would be lost.
+  if (t && it && (t === it || it.endsWith(t))) return { measure: qty.trim(), whole: true };
+  if (t && it && t.endsWith(it)) return { measure: qty.trim(), whole: false };
+  return null;
+}

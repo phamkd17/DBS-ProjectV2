@@ -1362,5 +1362,11 @@ Questions (answer / Use suggestion / leave blank) → Recipe page (labeled why,
 - No dangling "·" on a phone when "≈ 182 kcal" wraps (student): the dot goes before each
   fact and the row is shifted past a clipped left edge, so a fact that starts a line
   loses its dot. Verify checks for stray dots at 390 and 1440.
+- Recipes written in grams kept the cook's volume in the note ("15 g", note "1 tbsp"),
+  so Volume and Both had nothing to show (student). Now the measure is read back out of
+  the note (`volumeFromNote`: "1/2 cup", "Equivalent to 3 egg yolks" → 3): Both shows
+  "15 g (1 tbsp) Bourbon", Volume "1 tbsp Bourbon", Grams as before. A note that's only
+  the measure is hidden in Both and Volume (it would repeat). Notes that aren't a
+  measure ("let it come to room temperature") are left alone.
 - Matching an estimate line to an ingredient: exact "amount item" first, then the
   closest line containing the ingredient's name (`lib/grams.ts`).
