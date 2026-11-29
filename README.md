@@ -111,4 +111,4 @@ quota; `npm run verify:fresh` clears it.
 - `supabase/migrations/`: tables and row-level security (owner-only on every table); `supabase/tests/rls_check.sql` proves it
 - `evals/`: samples, eval runners, results
 - `verify/`: the Playwright checks
-- `notes/`: [what changed](notes/what-changed.md) · [decision log](notes/build-log.md) · [decisions](notes/decisions.md) · [security pass](notes/security-pass.md) · [user testing](notes/user-testing.md) · [demo script](notes/demo-script.md)
+- `notes/`: [what changed](notes/what-changed.md) · [interview one-pager](notes/interview-one-pager.md) · [decision log](notes/build-log.md) · [decisions](notes/decisions.md) · [security pass](notes/security-pass.md) · [user testing](notes/user-testing.md) · [demo script](notes/demo-script.md)
