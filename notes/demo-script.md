@@ -7,12 +7,14 @@
 ## Before the fair (setup checklist)
 
 - [ ] **Laptop and phone signed in** to my demo lab book (not the test account).
-- [ ] **Ready-made items** in that lab book, so nothing depends on waiting:
-  - an **Idea** with a photo (e.g. "Orange blossom flan", a photo of the batch)
-  - a **Development** item with kitchen notes already in (the yogurt dictation)
-  - a **finished recipe** with **components** (Caramel sauce / Custard), a
-    **dish photo**, and **2–3 iterations** with dated notes (my flan batches:
-    water bath ¾ vs. fully covered)
+- [ ] **Ready-made items** in that lab book, so nothing depends on waiting. One
+  dish only, yogurt (decided Nov 28):
+  - an **Idea** with a photo (e.g. "Honey yogurt", a photo of a batch)
+  - a **Development** item with the yogurt dictation already in (made live in section 2)
+  - a **finished yogurt recipe made ahead**, with a **dish photo** and **2
+    iterations** with dated notes from my real batches (e.g. 8 hours: mild and
+    thin; 12 hours with less sugar: tangier and thicker). It's also the backup
+    if the AI is slow.
 - [ ] **Open every demo recipe once the day before.** Older nutrition estimates
   redo themselves the first time a recipe opens, and that uses AI requests.
   After that, each one shows "Per serving: … g · ≈ … kcal" right away.
@@ -77,12 +79,12 @@
 
 ### 4. Iterations: the "lab" part (25 s)
 
-- Switch to the **flan** (components: Caramel sauce, Custard; dish photo).
-- Tap **Iteration 3 ▾** → **Iteration summary**.
+- Switch to the **yogurt I made earlier** (dish photo).
+- Tap **Iteration 2 ▾** → **Iteration summary**.
   > "Every time I make it, I make a new iteration: a copy I tweak, with notes.
-  > Batch 1 rose with big bubbles; fully covering the jars in the water bath
-  > fixed it. If I change an ingredient, the weights and nutrition update by
-  > themselves."
+  > The first batch sat 8 hours and came out mild; 12 hours with less sugar made
+  > it tangier and thicker. When I changed the sugar, the weights and nutrition
+  > updated by themselves."
 
 ### 5. Close: how I know it works (25 s)
 
@@ -119,4 +121,4 @@ eval 73 checks with every must-pass passing three runs in a row.)
 - Practice the 20-second AI wait out loud: that's where the explanation goes.
 - Have the finished recipe open in a second tab in case the AI is slow.
 - If the nutrition line doesn't appear (busy or rate-limited), switch to the
-  flan: its estimate is already saved.
+  yogurt made earlier: its estimate is already saved.
