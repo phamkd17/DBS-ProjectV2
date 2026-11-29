@@ -14,7 +14,7 @@ import { draftRecipe, finalizeRecipe, ModelError, RateLimitError } from "@/lib/a
 import type { Answer, AnswerSource } from "@/lib/ai/schema";
 import { supabaseForUser } from "@/lib/supabase/server";
 import { AiLimitError, recordAiCall } from "@/lib/ai/limits";
-import { estimateNutrition, ingredientsKey } from "@/lib/ai/nutrition";
+import { estimateNutrition } from "@/lib/ai/nutrition";
 import { UsdaError } from "@/lib/ai/usda";
 import { deletePhotos, MAX_PHOTOS_PER_ENTRY, readPhoto, savePhoto } from "@/lib/photos";
 import {
@@ -560,11 +560,7 @@ export async function updateIngredients(
     return { error: "Couldn't save the ingredients. Your changes are still here. Try again." };
   }
   revalidatePath(`/r/${recipeId}`);
-  // With an estimate, the page re-runs it so the weights and nutrition follow the edit
-  // (student, Nov 28: "re-estimate after each edit"). It goes through estimateRecipeNutrition,
-  // with the same sign-in, RLS, and AI limits.
-  const n = (row.recipe as { nutrition?: { for_ingredients: string } }).nutrition;
-  return { saved: true, reestimate: !!n && n.for_ingredients !== ingredientsKey({ ingredients }) };
+  return { saved: true };
 }
 
 // ---------------------------------------------------------------------------
@@ -1069,7 +1065,10 @@ export async function estimateRecipeNutrition(recipeId: string, iterationId: str
   // If the ingredients changed, the page shows the estimate as out of date.
   const latest = await loadRecipeJson(supabase, recipeId, iterationId);
   if (!latest?.recipe) return { error: "Recipe not found." };
-  const { error } = await saveRecipeJson(supabase, recipeId, iterationId, { ...latest.recipe, nutrition });
+  // Estimating turns automatic estimates back on (Remove turns them off).
+  const { nutrition_off: _off, ...keep } = latest.recipe as typeof latest.recipe & { nutrition_off?: boolean };
+  void _off;
+  const { error } = await saveRecipeJson(supabase, recipeId, iterationId, { ...keep, nutrition });
   if (error) {
     console.error("[nutrition save]", error);
     return { error: "Couldn't save the estimate. Try again." };
@@ -1086,7 +1085,8 @@ export async function removeNutrition(recipeId: string, iterationId: string | nu
   if (!row?.recipe) return;
   const { nutrition: _drop, ...rest } = row.recipe;
   void _drop;
-  const { error } = await saveRecipeJson(supabase, recipeId, iterationId, rest);
+  // Removed on purpose: don't estimate it again by itself (student, Nov 28: estimates are automatic).
+  const { error } = await saveRecipeJson(supabase, recipeId, iterationId, { ...rest, nutrition_off: true });
   if (error) console.error("[nutrition remove]", error);
   revalidatePath(`/r/${recipeId}`);
 }

@@ -22,10 +22,12 @@ type Props = {
   switchOutside?: boolean;
   /** Showing (and editing) an iteration of the recipe (student, Nov 28). */
   iterationId?: string | null;
+  /** Owner's page: estimate nutrition by itself for these ingredients (see EditableIngredients). */
+  autoEstimate?: string | null;
 };
 
 /** The finished recipe: ingredients, steps, the why labeled by source, and her words. */
-export function RecipeView({ recipe, transcript, cookName, editedAt, editableRecipeId, aside, switchOutside, iterationId = null }: Props) {
+export function RecipeView({ recipe, transcript, cookName, editedAt, editableRecipeId, aside, switchOutside, iterationId = null, autoEstimate = null }: Props) {
   const allParts = partsOf([...recipe.ingredients, ...recipe.steps] as { section?: string }[]);
   return (
     <SourcesScope hasNotes={recipeHasNotes(recipe)} ownSwitch={!switchOutside}>
@@ -40,7 +42,7 @@ export function RecipeView({ recipe, transcript, cookName, editedAt, editableRec
       </header>
 
       {editableRecipeId ? (
-        <EditableIngredients key={iterationId ?? "original"} recipeId={editableRecipeId} ingredients={recipe.ingredients} cookName={cookName} allParts={allParts} iterationId={iterationId} />
+        <EditableIngredients key={iterationId ?? "original"} recipeId={editableRecipeId} ingredients={recipe.ingredients} cookName={cookName} allParts={allParts} iterationId={iterationId} autoEstimate={autoEstimate} />
       ) : (
         <section aria-labelledby="ingredients" className="space-y-2">
           {/* Serves − 8 + on the heading's line (student, Nov 28); needs a ScaleProvider on the page. */}

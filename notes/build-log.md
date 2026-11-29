@@ -1347,5 +1347,11 @@ Questions (answer / Use suggestion / leave blank) → Recipe page (labeled why,
   ("Updating weights and nutrition…" under the heading). Only on recipes that already
   have an estimate; one AI call per such save, through the same limits. Checked on the
   student's yogurt recipe: 1 tsp vanilla = 4 g.
+- Fully automatic (student, Nov 28: "when the recipes generate, have both weight and
+  volume"). The recipe page estimates by itself when there's no estimate yet (a new AI
+  or typed recipe), when the ingredients changed, or when the estimate is from before
+  weights (< n6). Once per ingredient list, so a failure doesn't loop. "Remove estimate"
+  now also turns this off for that recipe (`nutrition_off`); "Estimate nutrition" turns
+  it back on. Units default changed to **Both** (student).
 - Matching an estimate line to an ingredient: exact "amount item" first, then the
   closest line containing the ingredient's name (`lib/grams.ts`).

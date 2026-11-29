@@ -60,12 +60,12 @@ export function ScaleProvider({
     setN(base ?? 1);
   }
   const factor = base ? n / base : n;
-  // Grams by default (student, Nov 28); a different choice is remembered on the device.
-  const [units, setUnitsState] = useState<Units>("grams");
+  // Weight and volume (Both) by default (student, Nov 28); a different choice is remembered on the device.
+  const [units, setUnitsState] = useState<Units>("both");
   useEffect(() => {
     const saved = localStorage.getItem(UNITS_KEY);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read once after hydration
-    if (saved === "volume" || saved === "both") setUnitsState(saved);
+    if (saved === "volume" || saved === "grams") setUnitsState(saved);
   }, []);
   const setUnits = (u: Units) => {
     setUnitsState(u);
@@ -116,7 +116,7 @@ export function ScaledAmount({ amount, index }: { amount: string; index?: number
 }
 
 /**
- * Units: Volume · Grams · Both, under the Ingredients heading (grams first by default). Only when there are grams
+ * Units: Volume · Grams · Both, under the Ingredients heading (Both by default). Only when there are grams
  * (an up-to-date nutrition estimate). Draft wording: for the student to review.
  */
 function UnitsToggle() {

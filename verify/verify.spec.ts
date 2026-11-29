@@ -343,11 +343,11 @@ test("core task as a new person, every screen at 390 and 1440", async ({ page, b
 
   // ---- Nutrition estimate: Gemini tool calls to USDA (issue #14) ----
   const nut = mr.locator("details").filter({ has: page.locator("summary", { hasText: /^Nutrition/ }) });
+  // It runs by itself on a new recipe (student, Nov 28): no button to press.
+  await expect(mr.getByText("Updating weights and nutrition…")).toBeHidden({ timeout: 180_000 });
+  await expect(mr.getByText(/Couldn.t update the weights/)).toHaveCount(0);
   await nut.locator("> summary").click();
-  await expect(nut.getByText("Estimate calories and nutrients from the USDA food database.")).toBeVisible();
-  await check(page, "nutrition-empty", { keyboard: true });
-  await nut.getByRole("button", { name: "Estimate nutrition" }).click();
-  await expect(nut.getByText("Calories", { exact: true })).toBeVisible({ timeout: 180_000 });
+  await expect(nut.getByText("Calories", { exact: true })).toBeVisible({ timeout: 30_000 });
   await expect(nut.locator("> summary")).toContainText(/≈ [\d,]+ kcal/); // shown even when closed
   await nut.getByText("How it was counted").click();
   await expect(nut.getByRole("link", { name: /milk/i })).toBeVisible(); // a real USDA food, linked
@@ -358,15 +358,16 @@ test("core task as a new person, every screen at 390 and 1440", async ({ page, b
   const units = mr.getByRole("group", { name: "Units:" });
   const ingList = mr.getByRole("region", { name: "Ingredients" });
   const milkRow = ingList.getByRole("listitem").filter({ hasText: "whole milk" });
-  await expect(units.getByRole("button", { name: "Grams" })).toHaveAttribute("aria-pressed", "true"); // the default
-  await expect(milkRow).toHaveText(/^[\d,]+ g whole milk/); // e.g. 1,816 g whole milk
-  await expect(ingList.getByRole("listitem").filter({ hasText: "vanilla bean" })).toHaveText(/^vanilla bean · amount not stated/); // as written
-  await units.getByRole("button", { name: "Both" }).click();
+  await expect(units.getByRole("button", { name: "Both" })).toHaveAttribute("aria-pressed", "true"); // the default
   await expect(milkRow).toHaveText(/^[\d,]+ g \(1\/2 gallon\) whole milk/); // grams first, volume in ( )
   await expect(ingList.getByText(/^[\d,]+ g \(.+\) a serving$/)).toBeVisible(); // the serving's weight
   await check(page, "units-both", { keyboard: true });
+  await units.getByRole("button", { name: "Grams" }).click();
+  await expect(milkRow).toHaveText(/^[\d,]+ g whole milk/); // e.g. 1,816 g whole milk
+  await expect(ingList.getByRole("listitem").filter({ hasText: "vanilla bean" })).toHaveText(/^vanilla bean · amount not stated/); // as written
   await page.reload();
-  await expect(units.getByRole("button", { name: "Both" })).toHaveAttribute("aria-pressed", "true"); // remembered
+  await expect(units.getByRole("button", { name: "Grams" })).toHaveAttribute("aria-pressed", "true"); // remembered
+  await units.getByRole("button", { name: "Both" }).click();
   // Editing an ingredient re-runs the estimate, so its weight follows (student, Nov 28).
   const sugarRow = ingList.getByRole("listitem").filter({ hasText: "sugar" });
   const editSugar = async (amount: string) => {
@@ -388,6 +389,8 @@ test("core task as a new person, every screen at 390 and 1440", async ({ page, b
   await nut.getByRole("button", { name: "Remove estimate" }).click();
   await expect(units).toHaveCount(0); // no estimate, no grams
   await expect(nut.getByRole("button", { name: "Estimate nutrition" })).toBeVisible(); // back to the start
+  await expect(nut.getByText("Estimate calories and nutrients from the USDA food database.")).toBeVisible();
+  await check(page, "nutrition-empty", { keyboard: true });
 
   // ---- Adjust servings: scale the whole recipe, display only (student, Nov 28) ----
   // With an estimate it's "Serves − 8 +"; with none (removed above) it's a batch size.
@@ -409,6 +412,7 @@ test("core task as a new person, every screen at 390 and 1440", async ({ page, b
   await expect(ings.getByText("1/2 gallon", { exact: true })).toBeVisible();
   await page.reload();
   await expect(mr.getByRole("group", { name: "Batch size" }).getByText("1×")).toBeVisible(); // never saved
+  await expect(mr.getByText("Updating weights and nutrition…")).toHaveCount(0); // removed stays removed
 
   // ---- Dish photo beside the title and ingredients, with cropping (student, Nov 28) ----
   await expect(mr.getByRole("button", { name: "Add dish photo" })).toBeVisible();

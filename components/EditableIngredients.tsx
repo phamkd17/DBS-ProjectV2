@@ -19,7 +19,11 @@ export function EditableIngredients({
   cookName,
   allParts = [],
   iterationId = null,
+  autoEstimate = null,
 }: {
+  /** The ingredients to estimate nutrition (and weights) for, when the page needs a new
+   *  estimate: none yet, out of date after an edit, or from before weights (student, Nov 28). */
+  autoEstimate?: string | null;
   recipeId: string;
   /** Editing an iteration of the recipe instead of the original (student, Nov 28). */
   iterationId?: string | null;
@@ -40,8 +44,9 @@ export function EditableIngredients({
     was.current = editing;
   }, [editing]);
 
-  // After a save that changes the ingredients, the nutrition estimate (and its weights)
-  // updates by itself (student, Nov 28). Draft wording: for the student to review.
+  // The nutrition estimate (and its weights) runs by itself: when a recipe is new, after
+  // an ingredient edit, or when it's from before weights (student, Nov 28). Once per
+  // ingredient list, so a failure doesn't retry in a loop. Draft wording: for the student to review.
   const [updating, startUpdate] = useTransition();
   const [updateError, setUpdateError] = useState<string | null>(null);
   const reestimate = () =>
@@ -50,11 +55,17 @@ export function EditableIngredients({
       const r = await estimateRecipeNutrition(recipeId, iterationId, {});
       if (r.error) setUpdateError(r.error);
     });
+  const tried = useRef<string | null>(null);
+  useEffect(() => {
+    if (!autoEstimate || tried.current === autoEstimate) return;
+    tried.current = autoEstimate;
+    reestimate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per ingredient list
+  }, [autoEstimate]);
 
   const [state, action, pending] = useActionState<ActionState, FormData>(async (prev, fd) => {
     const result = await updateIngredients(recipeId, cookName ?? "", iterationId, prev, fd);
     if (result.saved) setEditing(false);
-    if (result.reestimate) reestimate();
     return result;
   }, {});
 

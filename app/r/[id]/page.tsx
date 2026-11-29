@@ -107,6 +107,18 @@ export default async function RecipePage({ params, searchParams }: PageProps<"/r
   const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
   const shareUrl = recipe.share_token ? `${origin}/s/${recipe.share_token}` : null;
 
+  // Nutrition and weights estimate by themselves (student, Nov 28): when there's none yet,
+  // after an ingredient edit, or when it's from before weights for every ingredient (n6).
+  // Not after the cook removed it, and not when no ingredient has an amount.
+  const shownKey = ingredientsKey(shown!);
+  const est = shown!.nutrition;
+  const autoEstimate =
+    !shown!.nutrition_off &&
+    shown!.ingredients.some((i) => i.amount.trim()) &&
+    (!est || est.for_ingredients !== shownKey || Number(est.version.replace(/\D/g, "")) < 6)
+      ? shownKey
+      : null;
+
   return (
     <AllNotesProvider>
     {/* Servings scale the amounts and the nutrition; starts from the estimate's servings and
@@ -136,6 +148,7 @@ export default async function RecipePage({ params, searchParams }: PageProps<"/r
 
       <RecipeView
         recipe={shown!}
+        autoEstimate={autoEstimate}
         cookName={dictation.cook_name}
         editableRecipeId={recipe.id}
         iterationId={selected?.id ?? null}

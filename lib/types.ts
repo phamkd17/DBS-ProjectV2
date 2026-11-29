@@ -50,7 +50,8 @@ export type RecipeRow = {
   status: RecipeStatus;
   draft: (Recipe & { scan?: unknown }) | null;
   /** The recipe, plus its nutrition estimate if one was made (issue #14; not part of the AI's output schema). */
-  recipe: (Recipe & { nutrition?: Nutrition }) | null;
+  /** nutrition_off: the cook removed the estimate, so it doesn't come back by itself. */
+  recipe: (Recipe & { nutrition?: Nutrition; nutrition_off?: boolean }) | null;
   model: string | null;
   prompt_version: string | null;
   share_token: string | null;
@@ -87,8 +88,6 @@ export function toQuestion(q: QuestionRow): Question {
 export type ActionState = {
   error?: string;
   saved?: boolean;
-  /** Saved ingredients no longer match the nutrition estimate: re-run it (student, Nov 28). */
-  reestimate?: boolean;
   fieldErrors?: Record<string, string>;
   values?: Record<string, string>;
 };

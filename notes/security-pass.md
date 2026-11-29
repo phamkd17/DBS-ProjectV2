@@ -121,6 +121,7 @@ table and actions, the summary page, and the logo/icon.
 - Each Gemini round counts toward the per-user AI limit (kind `nutrition`).
 - Servings scaling is display-only in the browser: no new reads or writes.
 
-- Nov 28, auto re-estimate after an ingredient edit: `updateIngredients` only returns a
-  `reestimate` flag; the page then calls the existing `estimateRecipeNutrition` action
-  (sign-in, RLS-scoped load, per-user AI limits). No new server entry point.
+- Nov 28, automatic estimates: the owner's recipe page (server) decides when one is
+  needed; the client then calls the existing `estimateRecipeNutrition` action (sign-in,
+  RLS-scoped load, per-user AI limits), once per ingredient list. Shared links never
+  trigger it. `nutrition_off` is a flag in the owner's own recipe JSON. No new server entry point.
