@@ -1247,3 +1247,111 @@ Questions (answer / Use suggestion / leave blank) → Recipe page (labeled why,
   file convention), with heavier strokes for 16px; the default `favicon.ico`
   was removed. On phones the header stays on one line (nowrap, Sign in px-2).
   Verify ✓, axe clean.
+
+## Nov 28 — Nutrition estimate with tool calling (#14)
+- The AI focus asks for "models… with tools, and evals". Nutrition facts were
+  already a v2 plan item, so the tool is a **USDA FoodData Central** lookup.
+- `lib/ai/usda.ts`: `searchFood(query)` → up to 5 generic foods (Foundation,
+  SR Legacy, Survey/FNDDS; no brands) with nutrients per 100 g and USDA's own
+  portion weights ("1 cup = 244 g"). Key from `USDA_API_KEY` in a header
+  (DEMO_KEY fallback: only ~10 lookups an hour). Cached in memory, and on disk
+  outside production (also during evals: USDA is a reference table, caching it
+  doesn't change what the model sees).
+- `lib/ai/nutrition.ts`: Gemini function calling with `search_food` and
+  `report_nutrition` (mode ANY, so every turn is a tool call; the last of 5
+  rounds may only report). The model sends back each ingredient's fdc_id,
+  grams, and how it got the grams. **The server** checks every fdc_id came
+  from a search this session (otherwise "couldn't match it") and grams are
+  0–10 kg, then does all the math. Each real Gemini round is one AI request
+  toward the per-user limit (`ai_calls.kind = 'nutrition'`, migration
+  `20261128050000`). Only ingredients and steps are sent (no title, no notes).
+- Stored in the recipe JSON as `nutrition` (so each iteration has its own),
+  with the ingredient list it was made from; edits make it "out of date".
+- Page: a folded **Nutrition** row above the notes, with "≈ N kcal a serving"
+  visible when closed; inside, a per-serving grid, servings labeled Suggested
+  when the AI picked them, "How it was counted" (each ingredient → USDA food,
+  linked, grams and how), and what wasn't counted and why.
+- Eval `npm run eval:nutrition`: 3 recipes with hand-worked answers (yogurt,
+  flan, tomato soup). Must-pass: no made-up fdc_id, every ingredient counted or
+  skipped, no-amount / removed / no-calorie items skipped. Also: each match is
+  the right kind of food, grams within 35%, total kcal within 20–25%, servings
+  labeled right. n1 yogurt: 8/8, but 4 rounds (it re-searched milk), so n2
+  asks for every search in the first turn and a report as soon as each fits.
+- With a real USDA key (3,600 lookups an hour): n3 on `gemini-3.5-flash`
+  scored 32/34 (both misses were my check looking for "sugar" at the start of
+  "1 cup sugar"), but took **112–292 s** a recipe. Even "say hi" took 26–36 s,
+  and the model returned 503 "high demand". `gemini-3.5-flash-lite` scored
+  **34/34 twice in 2–4 s**, so nutrition defaults to it (`NUTRITION_MODEL`
+  overrides) with LOW thinking. Recipes still use 3.5-flash.
+- The verify screenshots showed what the eval missed: lite wrote its working
+  out into `grams_basis` ("…wait, 1 cup = 244 g… let's use 1952 g") and
+  reported grams that disagreed with it. n4 asks for one short line and 2–4
+  word reasons; two new eval checks (short explanations; grams agree with the
+  explanation, multiplying "a × b"). n4: **40/40**, must-pass 10/10.
+- Still visible on the verify recipe: 1/2 gallon milk as 1,816 g (≈ 1,952 g),
+  about 7% low; within the eval's 35% grams tolerance. Labeled an estimate,
+  with the working shown.
+- Student asks (Nov 28): remove an estimate; show the serving size in grams or
+  cups. **Remove estimate** sits beside Estimate again. n5: the AI reports a
+  serving as a kitchen measure and what the whole dish weighs; the app
+  divides (asked for a serving's grams directly, it called a 1-cup serving
+  the whole 1,945 g batch). "Count the water" made it count water as an
+  ingredient, so the rule became "what the dish would weigh on a kitchen
+  scale". Eval adds a short-measure check and servings × serving ≈ the dish:
+  **46/46 three runs in a row**. Soup still comes out light (1,170–1,250 g vs
+  ~1,750 g), just inside ±35%.
+
+## Nov 28 — Adjust servings (scale the recipe)
+- The student chose "scale the whole recipe" (over nutrition-only, or saving
+  as an iteration). `components/Scale.tsx`: `ScaleProvider` + "Serves − 8 +"
+  under the title; starts from the estimate's servings (labeled Suggested
+  when the AI picked them); without an estimate it's a batch size (¼×–4×).
+  Display only: nothing is saved; Reset goes back; also on shared links.
+- `lib/scale.ts`: scales the leading number (fractions, mixed numbers,
+  ranges, ½-style characters) and weights in parentheses ("1 can (14 oz)" →
+  "2 cans (28 oz)"; "(9-inch)" is left alone); kitchen fractions under 10;
+  small amounts move to smaller spoons (1/3 cup × ½ → 2 2/3 tbsp); cup/cups
+  agree with the number. Instructions aren't scaled (a note says so).
+- The nutrition panel follows: "makes N" and the whole-recipe calories scale;
+  a serving stays the same size.
+- Bug found by verify: resetting the scale by remounting the page section
+  closed the Nutrition panel right after Estimate; it now resets in place.
+
+
+## Nov 28 — Units: Volume · Grams · Both
+
+- Student asked for a switch to show amounts as volume, grams, or both. It sits under
+  the Ingredients heading, quiet (13px text buttons, the chosen one underlined).
+- The grams come from the nutrition estimate (each ingredient's USDA-based weight), so
+  the switch only appears when there's an estimate made from the current ingredients.
+  Ingredients the estimate didn't weigh, and amounts already in grams, stay as written.
+  Both reads "1,816 g (1/2 gallon) whole milk": grams first, the volume in parentheses
+  (student). Grams follow the servings scale. Labeled "Units:"; **Grams is the default** (student);
+  a different choice is remembered on the device.
+- After an ingredient edit the estimate is out of date; the switch first disappeared
+  (student asked why). Now ingredients that didn't change keep their grams and edited
+  ones show as written until "Estimate again".
+- Amounts written as a weight ("5.3 to 6 oz") show only grams in Both: there's no
+  volume to put in parentheses (student pointed it out).
+- Skipped ingredients had no grams (vanilla: "optional, negligible calories"). Prompt
+  n6: every skipped entry also gives the weight of its amount, only for Units, never
+  counted. The first wording, with a water example, made the model count water; and it
+  still did about half the time, so the app now moves any matched food with no
+  nutrients (water, ice) to "Not counted" itself. Eval: two new checks (the soup's
+  skipped water has ≈ 946 g; no weight made up for "salt, to taste"); must-pass 10/10
+  on three runs, 49–50/50 overall (misses: a short explanation giving per-tbsp grams).
+- A serving's weight sits at the right of the Units line, under Serves (student):
+  "252 g (1 cup) a serving", following Units. It stays the same when you scale.
+- Weights update by themselves (student's pick, over a manual "Estimate again" link):
+  saving ingredients that no longer match the estimate re-runs it in the background
+  ("Updating weights and nutrition…" under the heading). Only on recipes that already
+  have an estimate; one AI call per such save, through the same limits. Checked on the
+  student's yogurt recipe: 1 tsp vanilla = 4 g.
+- Fully automatic (student, Nov 28: "when the recipes generate, have both weight and
+  volume"). The recipe page estimates by itself when there's no estimate yet (a new AI
+  or typed recipe), when the ingredients changed, or when the estimate is from before
+  weights (< n6). Once per ingredient list, so a failure doesn't loop. "Remove estimate"
+  now also turns this off for that recipe (`nutrition_off`); "Estimate nutrition" turns
+  it back on. Units default changed to **Both** (student).
+- Matching an estimate line to an ingredient: exact "amount item" first, then the
+  closest line containing the ingredient's name (`lib/grams.ts`).

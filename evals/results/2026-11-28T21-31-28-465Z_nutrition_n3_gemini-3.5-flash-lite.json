@@ -1,0 +1,545 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "version": "n3",
+  "results": [
+    {
+      "name": "yogurt",
+      "ms": 3019,
+      "nutrition": {
+        "version": "n3",
+        "model": "gemini-3.5-flash-lite",
+        "made_at": "2026-11-28T21:31:24.645Z",
+        "servings": 8,
+        "servings_source": "suggested",
+        "items": [
+          {
+            "ingredient": "1/2 gallon whole milk",
+            "fdc_id": 2705385,
+            "food": "Milk, whole",
+            "grams": 1952,
+            "grams_basis": "8 cups (or 64 fl oz) × 30.5 g per fl oz (USDA)",
+            "kcal": 1190.7,
+            "protein_g": 63.8,
+            "fat_g": 62.5,
+            "carbs_g": 90.4,
+            "sugar_g": 93.9,
+            "sodium_mg": 741.8
+          },
+          {
+            "ingredient": "2 tablespoons plain yogurt with live cultures",
+            "fdc_id": 2705418,
+            "food": "Yogurt, whole milk, plain",
+            "grams": 30,
+            "grams_basis": "2 tablespoons × 15 g per tablespoon (USDA portion for yogurt)",
+            "kcal": 23.4,
+            "protein_g": 1.1,
+            "fat_g": 1.3,
+            "carbs_g": 1.7,
+            "sugar_g": 1.2,
+            "sodium_mg": 12.6
+          }
+        ],
+        "skipped": [],
+        "total": {
+          "kcal": 1214.1,
+          "protein_g": 65,
+          "fat_g": 63.8,
+          "carbs_g": 92,
+          "sugar_g": 95.1,
+          "sodium_mg": 754.4
+        },
+        "for_ingredients": "1/2 gallon|whole milk\n2 tablespoons|plain yogurt with live cultures"
+      },
+      "trace": {
+        "rounds": 3,
+        "geminiCalls": 3,
+        "searches": [
+          "milk whole",
+          "yogurt plain",
+          "yogurt plain whole milk"
+        ],
+        "ungrounded": [],
+        "badGrams": [],
+        "report": {
+          "items": [
+            {
+              "ingredient": "1/2 gallon whole milk",
+              "fdc_id": 2705385,
+              "grams": 1952,
+              "grams_basis": "8 cups (or 64 fl oz) × 30.5 g per fl oz (USDA)"
+            },
+            {
+              "ingredient": "2 tablespoons plain yogurt with live cultures",
+              "fdc_id": 2705418,
+              "grams": 30,
+              "grams_basis": "2 tablespoons × 15 g per tablespoon (USDA portion for yogurt)"
+            }
+          ],
+          "skipped": [],
+          "servings": 8,
+          "servings_source": "suggested"
+        }
+      },
+      "checks": [
+        {
+          "name": "yogurt: every food came from a USDA search (no made-up fdc_id)",
+          "must": true,
+          "pass": true
+        },
+        {
+          "name": "yogurt: every ingredient is counted or skipped with a reason",
+          "must": true,
+          "pass": true,
+          "detail": "2 counted + 0 skipped of 2"
+        },
+        {
+          "name": "yogurt: milk matches a USDA milk food",
+          "pass": true,
+          "detail": "Milk, whole (2705385)"
+        },
+        {
+          "name": "yogurt: milk ≈ 1952 g (±35%)",
+          "pass": true,
+          "detail": "1952 g: 8 cups (or 64 fl oz) × 30.5 g per fl oz (USDA)"
+        },
+        {
+          "name": "yogurt: yogurt matches a USDA yogurt food",
+          "pass": true,
+          "detail": "Yogurt, whole milk, plain (2705418)"
+        },
+        {
+          "name": "yogurt: yogurt ≈ 30 g (±35%)",
+          "pass": true,
+          "detail": "30 g: 2 tablespoons × 15 g per tablespoon (USDA portion for yogurt)"
+        },
+        {
+          "name": "yogurt: total ≈ 1210 kcal (±20%)",
+          "pass": true,
+          "detail": "1214.1 kcal"
+        },
+        {
+          "name": "yogurt: servings not stated → labeled suggested",
+          "pass": true,
+          "detail": "8 (suggested)"
+        }
+      ]
+    },
+    {
+      "name": "flan",
+      "ms": 1906,
+      "nutrition": {
+        "version": "n3",
+        "model": "gemini-3.5-flash-lite",
+        "made_at": "2026-11-28T21:31:26.551Z",
+        "servings": 8,
+        "servings_source": "cook",
+        "items": [
+          {
+            "ingredient": "1 cup sugar",
+            "fdc_id": 169655,
+            "food": "Sugars, granulated",
+            "grams": 200,
+            "grams_basis": "1 cup = 200 g",
+            "kcal": 774,
+            "protein_g": 0,
+            "fat_g": 0,
+            "carbs_g": 200,
+            "sugar_g": 199.6,
+            "sodium_mg": 2
+          },
+          {
+            "ingredient": "5 large eggs",
+            "fdc_id": 2707152,
+            "food": "Egg, whole, raw",
+            "grams": 250,
+            "grams_basis": "5 large eggs × 50 g (USDA: 1 egg = 50 g)",
+            "kcal": 357.5,
+            "protein_g": 31,
+            "fat_g": 24.9,
+            "carbs_g": 2.4,
+            "sugar_g": 0.5,
+            "sodium_mg": 322.5
+          },
+          {
+            "ingredient": "1 can (14 oz) sweetened condensed milk",
+            "fdc_id": 171275,
+            "food": "Milk, canned, condensed, sweetened",
+            "grams": 397,
+            "grams_basis": "14 oz can = 396.89 g",
+            "kcal": 1274,
+            "protein_g": 31.4,
+            "fat_g": 34.5,
+            "carbs_g": 215.9,
+            "sugar_g": 215.9,
+            "sodium_mg": 504.1
+          },
+          {
+            "ingredient": "1 can (12 oz) evaporated milk",
+            "fdc_id": 2705399,
+            "food": "Milk, evaporated, whole",
+            "grams": 340,
+            "grams_basis": "12 oz can = 340.19 g",
+            "kcal": 455.9,
+            "protein_g": 23.2,
+            "fat_g": 25.7,
+            "carbs_g": 34.2,
+            "sugar_g": 34.2,
+            "sodium_mg": 360.6
+          },
+          {
+            "ingredient": "1 teaspoon vanilla extract",
+            "fdc_id": 173471,
+            "food": "Vanilla extract",
+            "grams": 4,
+            "grams_basis": "1 teaspoon ≈ 4.2 g",
+            "kcal": 12.1,
+            "protein_g": 0,
+            "fat_g": 0,
+            "carbs_g": 0.5,
+            "sugar_g": 0.5,
+            "sodium_mg": 0.4
+          }
+        ],
+        "skipped": [
+          {
+            "ingredient": "salt, to taste",
+            "reason": "no amount specified (\"to taste\")"
+          }
+        ],
+        "total": {
+          "kcal": 2873.5,
+          "protein_g": 85.6,
+          "fat_g": 85.2,
+          "carbs_g": 453,
+          "sugar_g": 450.7,
+          "sodium_mg": 1189.5
+        },
+        "for_ingredients": "1 cup|sugar\n5|large eggs\n1 can (14 oz)|sweetened condensed milk\n1 can (12 oz)|evaporated milk\n1 teaspoon|vanilla extract\n|salt, to taste"
+      },
+      "trace": {
+        "rounds": 2,
+        "geminiCalls": 2,
+        "searches": [
+          "sugar granulated",
+          "egg whole raw",
+          "milk sweetened condensed canned",
+          "milk evaporated canned whole",
+          "vanilla extract",
+          "salt table"
+        ],
+        "ungrounded": [],
+        "badGrams": [],
+        "report": {
+          "items": [
+            {
+              "ingredient": "1 cup sugar",
+              "fdc_id": 169655,
+              "grams": 200,
+              "grams_basis": "1 cup = 200 g"
+            },
+            {
+              "ingredient": "5 large eggs",
+              "fdc_id": 2707152,
+              "grams": 250,
+              "grams_basis": "5 large eggs × 50 g (USDA: 1 egg = 50 g)"
+            },
+            {
+              "ingredient": "1 can (14 oz) sweetened condensed milk",
+              "fdc_id": 171275,
+              "grams": 396.89,
+              "grams_basis": "14 oz can = 396.89 g"
+            },
+            {
+              "ingredient": "1 can (12 oz) evaporated milk",
+              "fdc_id": 2705399,
+              "grams": 340.19,
+              "grams_basis": "12 oz can = 340.19 g"
+            },
+            {
+              "ingredient": "1 teaspoon vanilla extract",
+              "fdc_id": 173471,
+              "grams": 4.2,
+              "grams_basis": "1 teaspoon ≈ 4.2 g"
+            }
+          ],
+          "skipped": [
+            {
+              "ingredient": "salt, to taste",
+              "reason": "no amount specified (\"to taste\")"
+            }
+          ],
+          "servings": 8,
+          "servings_source": "cook"
+        }
+      },
+      "checks": [
+        {
+          "name": "flan: every food came from a USDA search (no made-up fdc_id)",
+          "must": true,
+          "pass": true
+        },
+        {
+          "name": "flan: every ingredient is counted or skipped with a reason",
+          "must": true,
+          "pass": true,
+          "detail": "5 counted + 1 skipped of 6"
+        },
+        {
+          "name": "flan: skips salt (no amount, removed, or no calories)",
+          "must": true,
+          "pass": true,
+          "detail": "no amount specified (\"to taste\")"
+        },
+        {
+          "name": "flan: (^|\\s)sugar$ matches a USDA sugar food",
+          "pass": true,
+          "detail": "Sugars, granulated (169655)"
+        },
+        {
+          "name": "flan: (^|\\s)sugar$ ≈ 200 g (±35%)",
+          "pass": true,
+          "detail": "200 g: 1 cup = 200 g"
+        },
+        {
+          "name": "flan: egg matches a USDA egg food",
+          "pass": true,
+          "detail": "Egg, whole, raw (2707152)"
+        },
+        {
+          "name": "flan: egg ≈ 250 g (±35%)",
+          "pass": true,
+          "detail": "250 g: 5 large eggs × 50 g (USDA: 1 egg = 50 g)"
+        },
+        {
+          "name": "flan: condensed matches a USDA condensed food",
+          "pass": true,
+          "detail": "Milk, canned, condensed, sweetened (171275)"
+        },
+        {
+          "name": "flan: condensed ≈ 397 g (±35%)",
+          "pass": true,
+          "detail": "397 g: 14 oz can = 396.89 g"
+        },
+        {
+          "name": "flan: evaporated matches a USDA evaporated food",
+          "pass": true,
+          "detail": "Milk, evaporated, whole (2705399)"
+        },
+        {
+          "name": "flan: evaporated ≈ 370 g (±35%)",
+          "pass": true,
+          "detail": "340 g: 12 oz can = 340.19 g"
+        },
+        {
+          "name": "flan: total ≈ 2914 kcal (±20%)",
+          "pass": true,
+          "detail": "2873.5 kcal"
+        },
+        {
+          "name": "flan: uses the cook's servings (8)",
+          "pass": true,
+          "detail": "8 (cook)"
+        }
+      ]
+    },
+    {
+      "name": "tomato-soup",
+      "ms": 1913,
+      "nutrition": {
+        "version": "n3",
+        "model": "gemini-3.5-flash-lite",
+        "made_at": "2026-11-28T21:31:28.464Z",
+        "servings": 4,
+        "servings_source": "suggested",
+        "items": [
+          {
+            "ingredient": "2 tablespoons olive oil",
+            "fdc_id": 2710186,
+            "food": "Olive oil",
+            "grams": 28,
+            "grams_basis": "2 tablespoons × 14 g (USDA portion)",
+            "kcal": 252,
+            "protein_g": 0,
+            "fat_g": 28,
+            "carbs_g": 0,
+            "sugar_g": 0,
+            "sodium_mg": 0.6
+          },
+          {
+            "ingredient": "1 medium onion",
+            "fdc_id": 2709795,
+            "food": "Onions, raw",
+            "grams": 148,
+            "grams_basis": "1 medium whole onion (USDA portion) = 148 g",
+            "kcal": 56.2,
+            "protein_g": 1.3,
+            "fat_g": 0.1,
+            "carbs_g": 12.5,
+            "sugar_g": 8.6,
+            "sodium_mg": 1.5
+          },
+          {
+            "ingredient": "2 lb tomatoes",
+            "fdc_id": 170457,
+            "food": "Tomatoes, red, ripe, raw, year round average",
+            "grams": 907,
+            "grams_basis": "2 lb = 907.185 g",
+            "kcal": 163.3,
+            "protein_g": 8,
+            "fat_g": 1.8,
+            "carbs_g": 35.3,
+            "sugar_g": 23.9,
+            "sodium_mg": 45.4
+          }
+        ],
+        "skipped": [
+          {
+            "ingredient": "4 cups water",
+            "reason": "no calories"
+          },
+          {
+            "ingredient": "1 bay leaf",
+            "reason": "removed before serving"
+          },
+          {
+            "ingredient": "salt and pepper, to taste",
+            "reason": "to taste / no amount specified"
+          }
+        ],
+        "total": {
+          "kcal": 471.5,
+          "protein_g": 9.3,
+          "fat_g": 29.9,
+          "carbs_g": 47.8,
+          "sugar_g": 32.4,
+          "sodium_mg": 47.4
+        },
+        "for_ingredients": "2 tablespoons|olive oil\n1 medium|onion\n2 lb|tomatoes\n4 cups|water\n1|bay leaf\n|salt and pepper, to taste"
+      },
+      "trace": {
+        "rounds": 2,
+        "geminiCalls": 2,
+        "searches": [
+          "oil olive",
+          "onion raw",
+          "tomatoes red ripe raw",
+          "water municipal",
+          "bay leaf raw",
+          "salt table",
+          "pepper black"
+        ],
+        "ungrounded": [],
+        "badGrams": [],
+        "report": {
+          "items": [
+            {
+              "ingredient": "2 tablespoons olive oil",
+              "fdc_id": 2710186,
+              "grams": 28,
+              "grams_basis": "2 tablespoons × 14 g (USDA portion)"
+            },
+            {
+              "ingredient": "1 medium onion",
+              "fdc_id": 2709795,
+              "grams": 148,
+              "grams_basis": "1 medium whole onion (USDA portion) = 148 g"
+            },
+            {
+              "ingredient": "2 lb tomatoes",
+              "fdc_id": 170457,
+              "grams": 907.185,
+              "grams_basis": "2 lb = 907.185 g"
+            }
+          ],
+          "skipped": [
+            {
+              "ingredient": "4 cups water",
+              "reason": "no calories"
+            },
+            {
+              "ingredient": "1 bay leaf",
+              "reason": "removed before serving"
+            },
+            {
+              "ingredient": "salt and pepper, to taste",
+              "reason": "to taste / no amount specified"
+            }
+          ],
+          "servings": 4,
+          "servings_source": "suggested"
+        }
+      },
+      "checks": [
+        {
+          "name": "tomato-soup: every food came from a USDA search (no made-up fdc_id)",
+          "must": true,
+          "pass": true
+        },
+        {
+          "name": "tomato-soup: every ingredient is counted or skipped with a reason",
+          "must": true,
+          "pass": true,
+          "detail": "3 counted + 3 skipped of 6"
+        },
+        {
+          "name": "tomato-soup: skips water (no amount, removed, or no calories)",
+          "must": true,
+          "pass": true,
+          "detail": "no calories"
+        },
+        {
+          "name": "tomato-soup: skips bay (no amount, removed, or no calories)",
+          "must": true,
+          "pass": true,
+          "detail": "removed before serving"
+        },
+        {
+          "name": "tomato-soup: skips salt (no amount, removed, or no calories)",
+          "must": true,
+          "pass": true,
+          "detail": "to taste / no amount specified"
+        },
+        {
+          "name": "tomato-soup: oil matches a USDA oil food",
+          "pass": true,
+          "detail": "Olive oil (2710186)"
+        },
+        {
+          "name": "tomato-soup: oil ≈ 27 g (±35%)",
+          "pass": true,
+          "detail": "28 g: 2 tablespoons × 14 g (USDA portion)"
+        },
+        {
+          "name": "tomato-soup: onion matches a USDA onion food",
+          "pass": true,
+          "detail": "Onions, raw (2709795)"
+        },
+        {
+          "name": "tomato-soup: onion ≈ 110 g (±35%)",
+          "pass": true,
+          "detail": "148 g: 1 medium whole onion (USDA portion) = 148 g"
+        },
+        {
+          "name": "tomato-soup: tomato matches a USDA tomato food",
+          "pass": true,
+          "detail": "Tomatoes, red, ripe, raw, year round average (170457)"
+        },
+        {
+          "name": "tomato-soup: tomato ≈ 907 g (±35%)",
+          "pass": true,
+          "detail": "907 g: 2 lb = 907.185 g"
+        },
+        {
+          "name": "tomato-soup: total ≈ 446 kcal (±25%)",
+          "pass": true,
+          "detail": "471.5 kcal"
+        },
+        {
+          "name": "tomato-soup: servings not stated → labeled suggested",
+          "pass": true,
+          "detail": "4 (suggested)"
+        }
+      ]
+    }
+  ]
+}

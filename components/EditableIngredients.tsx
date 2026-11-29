@@ -1,10 +1,11 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
-import { updateIngredients } from "@/app/actions";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { estimateRecipeNutrition, updateIngredients } from "@/app/actions";
 import type { Recipe } from "@/lib/ai/schema";
 import type { ActionState } from "@/lib/types";
 import { IngredientList } from "./IngredientList";
+import { ScaleControl, ScaleNote, UnitsRow } from "./Scale";
 import { PencilButton } from "./InlineEdit";
 import { BulkMoveBar, PartSelect, PartsBar, RowCheck } from "./Parts";
 import { Button, ErrorNote, eyebrow, fieldClass, focusRing, Spinner, textLink } from "./ui";
@@ -18,7 +19,11 @@ export function EditableIngredients({
   cookName,
   allParts = [],
   iterationId = null,
+  autoEstimate = null,
 }: {
+  /** The ingredients to estimate nutrition (and weights) for, when the page needs a new
+   *  estimate: none yet, out of date after an edit, or from before weights (student, Nov 28). */
+  autoEstimate?: string | null;
   recipeId: string;
   /** Editing an iteration of the recipe instead of the original (student, Nov 28). */
   iterationId?: string | null;
@@ -39,6 +44,25 @@ export function EditableIngredients({
     was.current = editing;
   }, [editing]);
 
+  // The nutrition estimate (and its weights) runs by itself: when a recipe is new, after
+  // an ingredient edit, or when it's from before weights (student, Nov 28). Once per
+  // ingredient list, so a failure doesn't retry in a loop. Draft wording: for the student to review.
+  const [updating, startUpdate] = useTransition();
+  const [updateError, setUpdateError] = useState<string | null>(null);
+  const reestimate = () =>
+    startUpdate(async () => {
+      setUpdateError(null);
+      const r = await estimateRecipeNutrition(recipeId, iterationId, {});
+      if (r.error) setUpdateError(r.error);
+    });
+  const tried = useRef<string | null>(null);
+  useEffect(() => {
+    if (!autoEstimate || tried.current === autoEstimate) return;
+    tried.current = autoEstimate;
+    reestimate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per ingredient list
+  }, [autoEstimate]);
+
   const [state, action, pending] = useActionState<ActionState, FormData>(async (prev, fd) => {
     const result = await updateIngredients(recipeId, cookName ?? "", iterationId, prev, fd);
     if (result.saved) setEditing(false);
@@ -55,12 +79,31 @@ export function EditableIngredients({
 
   return (
     <section aria-labelledby="ingredients" className="space-y-2">
-      <div className="flex items-center gap-1">
+      {/* Serves − 8 + sits on the heading's line, at the right (student, Nov 28). Hidden
+          while editing: the form edits the original amounts. */}
+      <div className="flex flex-wrap items-center gap-x-1 gap-y-1">
         <h2 id="ingredients" className="font-ls-serif text-2xl leading-tight">
           Ingredients
         </h2>
         {!editing && <PencilButton ref={pencil} label="Edit ingredients" onClick={start} />}
+        {!editing && (
+          <div className="ml-auto">
+            <ScaleControl />
+          </div>
+        )}
       </div>
+      {!editing && <UnitsRow />}
+      {!editing && <ScaleNote />}
+      <p role="status" className="flex items-center gap-2 text-[13px] text-ls-muted empty:hidden">
+        {!editing && updating && (
+          <>
+            <Spinner /> Updating weights and nutrition…
+          </>
+        )}
+        {!editing && !updating && updateError && (
+          <span className="text-ls-error">Couldn&apos;t update the weights and nutrition: {updateError}</span>
+        )}
+      </p>
 
       {!editing ? (
         <IngredientList ingredients={ingredients} cookName={cookName} />

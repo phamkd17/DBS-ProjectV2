@@ -6,6 +6,7 @@ import { IngredientList, partHeading, recipeHasNotes } from "./IngredientList";
 import { partsOf, runsByPart } from "@/lib/types";
 import { SourceBadge, Transcript } from "./ui";
 import type { ReactNode } from "react";
+import { ScaleControl, ScaleNote, UnitsRow } from "./Scale";
 
 type Props = {
   recipe: Recipe;
@@ -21,10 +22,12 @@ type Props = {
   switchOutside?: boolean;
   /** Showing (and editing) an iteration of the recipe (student, Nov 28). */
   iterationId?: string | null;
+  /** Owner's page: estimate nutrition by itself for these ingredients (see EditableIngredients). */
+  autoEstimate?: string | null;
 };
 
 /** The finished recipe: ingredients, steps, the why labeled by source, and her words. */
-export function RecipeView({ recipe, transcript, cookName, editedAt, editableRecipeId, aside, switchOutside, iterationId = null }: Props) {
+export function RecipeView({ recipe, transcript, cookName, editedAt, editableRecipeId, aside, switchOutside, iterationId = null, autoEstimate = null }: Props) {
   const allParts = partsOf([...recipe.ingredients, ...recipe.steps] as { section?: string }[]);
   return (
     <SourcesScope hasNotes={recipeHasNotes(recipe)} ownSwitch={!switchOutside}>
@@ -39,12 +42,20 @@ export function RecipeView({ recipe, transcript, cookName, editedAt, editableRec
       </header>
 
       {editableRecipeId ? (
-        <EditableIngredients key={iterationId ?? "original"} recipeId={editableRecipeId} ingredients={recipe.ingredients} cookName={cookName} allParts={allParts} iterationId={iterationId} />
+        <EditableIngredients key={iterationId ?? "original"} recipeId={editableRecipeId} ingredients={recipe.ingredients} cookName={cookName} allParts={allParts} iterationId={iterationId} autoEstimate={autoEstimate} />
       ) : (
         <section aria-labelledby="ingredients" className="space-y-2">
-          <h2 id="ingredients" className="font-ls-serif text-2xl leading-tight">
-            Ingredients
-          </h2>
+          {/* Serves − 8 + on the heading's line (student, Nov 28); needs a ScaleProvider on the page. */}
+          <div className="flex flex-wrap items-center gap-x-1 gap-y-1">
+            <h2 id="ingredients" className="font-ls-serif text-2xl leading-tight">
+              Ingredients
+            </h2>
+            <div className="ml-auto">
+              <ScaleControl />
+            </div>
+          </div>
+          <UnitsRow />
+          <ScaleNote />
           <IngredientList ingredients={recipe.ingredients} cookName={cookName} />
         </section>
       )}

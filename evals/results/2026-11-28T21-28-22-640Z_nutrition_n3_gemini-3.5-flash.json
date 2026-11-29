@@ -1,0 +1,223 @@
+{
+  "model": "gemini-3.5-flash",
+  "version": "n3",
+  "results": [
+    {
+      "name": "flan",
+      "ms": 291751,
+      "nutrition": {
+        "version": "n3",
+        "model": "gemini-3.5-flash",
+        "made_at": "2026-11-28T21:28:22.636Z",
+        "servings": 8,
+        "servings_source": "cook",
+        "items": [
+          {
+            "ingredient": "1 cup sugar",
+            "fdc_id": 2710258,
+            "food": "Sugar, white, granulated or lump",
+            "grams": 200,
+            "grams_basis": "1 cup = 200 g (USDA portion)",
+            "kcal": 802,
+            "protein_g": 0,
+            "fat_g": 0.6,
+            "carbs_g": 199.2,
+            "sugar_g": 199.6,
+            "sodium_mg": 2
+          },
+          {
+            "ingredient": "5 large eggs",
+            "fdc_id": 2707152,
+            "food": "Egg, whole, raw",
+            "grams": 250,
+            "grams_basis": "5 eggs × 50 g (USDA portion: 1 egg = 50 g)",
+            "kcal": 357.5,
+            "protein_g": 31,
+            "fat_g": 24.9,
+            "carbs_g": 2.4,
+            "sugar_g": 0.5,
+            "sodium_mg": 322.5
+          },
+          {
+            "ingredient": "1 can (14 oz) sweetened condensed milk",
+            "fdc_id": 2705402,
+            "food": "Milk, condensed, sweetened",
+            "grams": 397,
+            "grams_basis": "14 oz × 28.35 g/oz ≈ 397 g",
+            "kcal": 1274.4,
+            "protein_g": 31.4,
+            "fat_g": 34.5,
+            "carbs_g": 216,
+            "sugar_g": 216,
+            "sodium_mg": 504.2
+          },
+          {
+            "ingredient": "1 can (12 oz) evaporated milk",
+            "fdc_id": 2705399,
+            "food": "Milk, evaporated, whole",
+            "grams": 340,
+            "grams_basis": "12 oz × 28.35 g/oz ≈ 340 g",
+            "kcal": 455.6,
+            "protein_g": 23.2,
+            "fat_g": 25.7,
+            "carbs_g": 34.1,
+            "sugar_g": 34.1,
+            "sodium_mg": 360.4
+          },
+          {
+            "ingredient": "1 teaspoon vanilla extract",
+            "fdc_id": 173471,
+            "food": "Vanilla extract",
+            "grams": 4,
+            "grams_basis": "1 tsp ≈ 4.2 g",
+            "kcal": 12.1,
+            "protein_g": 0,
+            "fat_g": 0,
+            "carbs_g": 0.5,
+            "sugar_g": 0.5,
+            "sodium_mg": 0.4
+          }
+        ],
+        "skipped": [
+          {
+            "ingredient": "salt, to taste",
+            "reason": "no specific amount"
+          }
+        ],
+        "total": {
+          "kcal": 2901.6,
+          "protein_g": 85.6,
+          "fat_g": 85.8,
+          "carbs_g": 452.2,
+          "sugar_g": 450.7,
+          "sodium_mg": 1189.5
+        },
+        "for_ingredients": "1 cup|sugar\n5|large eggs\n1 can (14 oz)|sweetened condensed milk\n1 can (12 oz)|evaporated milk\n1 teaspoon|vanilla extract\n|salt, to taste"
+      },
+      "trace": {
+        "rounds": 2,
+        "geminiCalls": 2,
+        "searches": [
+          "sugar granulated",
+          "egg whole raw",
+          "milk sweetened condensed",
+          "milk evaporated",
+          "vanilla extract"
+        ],
+        "ungrounded": [],
+        "badGrams": [],
+        "report": {
+          "items": [
+            {
+              "ingredient": "1 cup sugar",
+              "fdc_id": 2710258,
+              "grams": 200,
+              "grams_basis": "1 cup = 200 g (USDA portion)"
+            },
+            {
+              "ingredient": "5 large eggs",
+              "fdc_id": 2707152,
+              "grams": 250,
+              "grams_basis": "5 eggs × 50 g (USDA portion: 1 egg = 50 g)"
+            },
+            {
+              "ingredient": "1 can (14 oz) sweetened condensed milk",
+              "fdc_id": 2705402,
+              "grams": 397,
+              "grams_basis": "14 oz × 28.35 g/oz ≈ 397 g"
+            },
+            {
+              "ingredient": "1 can (12 oz) evaporated milk",
+              "fdc_id": 2705399,
+              "grams": 340,
+              "grams_basis": "12 oz × 28.35 g/oz ≈ 340 g"
+            },
+            {
+              "ingredient": "1 teaspoon vanilla extract",
+              "fdc_id": 173471,
+              "grams": 4.2,
+              "grams_basis": "1 tsp ≈ 4.2 g"
+            }
+          ],
+          "skipped": [
+            {
+              "ingredient": "salt, to taste",
+              "reason": "no specific amount"
+            }
+          ],
+          "servings": 8,
+          "servings_source": "cook"
+        }
+      },
+      "checks": [
+        {
+          "name": "flan: every food came from a USDA search (no made-up fdc_id)",
+          "must": true,
+          "pass": true
+        },
+        {
+          "name": "flan: every ingredient is counted or skipped with a reason",
+          "must": true,
+          "pass": true,
+          "detail": "5 counted + 1 skipped of 6"
+        },
+        {
+          "name": "flan: skips salt (no amount, removed, or no calories)",
+          "must": true,
+          "pass": true,
+          "detail": "no specific amount"
+        },
+        {
+          "name": "flan: (^|\\s)sugar$ matches a USDA sugar food",
+          "pass": true,
+          "detail": "Sugar, white, granulated or lump (2710258)"
+        },
+        {
+          "name": "flan: (^|\\s)sugar$ ≈ 200 g (±35%)",
+          "pass": true,
+          "detail": "200 g: 1 cup = 200 g (USDA portion)"
+        },
+        {
+          "name": "flan: egg matches a USDA egg food",
+          "pass": true,
+          "detail": "Egg, whole, raw (2707152)"
+        },
+        {
+          "name": "flan: egg ≈ 250 g (±35%)",
+          "pass": true,
+          "detail": "250 g: 5 eggs × 50 g (USDA portion: 1 egg = 50 g)"
+        },
+        {
+          "name": "flan: condensed matches a USDA condensed food",
+          "pass": true,
+          "detail": "Milk, condensed, sweetened (2705402)"
+        },
+        {
+          "name": "flan: condensed ≈ 397 g (±35%)",
+          "pass": true,
+          "detail": "397 g: 14 oz × 28.35 g/oz ≈ 397 g"
+        },
+        {
+          "name": "flan: evaporated matches a USDA evaporated food",
+          "pass": true,
+          "detail": "Milk, evaporated, whole (2705399)"
+        },
+        {
+          "name": "flan: evaporated ≈ 370 g (±35%)",
+          "pass": true,
+          "detail": "340 g: 12 oz × 28.35 g/oz ≈ 340 g"
+        },
+        {
+          "name": "flan: total ≈ 2914 kcal (±20%)",
+          "pass": true,
+          "detail": "2901.6 kcal"
+        },
+        {
+          "name": "flan: uses the cook's servings (8)",
+          "pass": true,
+          "detail": "8 (cook)"
+        }
+      ]
+    }
+  ]
+}

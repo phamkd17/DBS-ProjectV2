@@ -21,6 +21,10 @@ import { loadIterations, pickIteration } from "@/lib/iterations";
 import { AllNotesProvider, AllNotesSwitch } from "@/components/RecipeExtras";
 import { recipeHasNotes } from "@/components/IngredientList";
 import { MAX_PHOTOS_PER_ENTRY, photosFor } from "@/lib/photos";
+import { NutritionPanel } from "@/components/NutritionPanel";
+import { ScaleProvider } from "@/components/Scale";
+import { ingredientsKey } from "@/lib/ai/nutrition";
+import { ingredientGrams } from "@/lib/grams";
 import type { TagRow } from "@/lib/types";
 
 // Pass 2 can take a while on the free tier.
@@ -103,8 +107,27 @@ export default async function RecipePage({ params, searchParams }: PageProps<"/r
   const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
   const shareUrl = recipe.share_token ? `${origin}/s/${recipe.share_token}` : null;
 
+  // Nutrition and weights estimate by themselves (student, Nov 28): when there's none yet,
+  // after an ingredient edit, or when it's from before weights for every ingredient (n6).
+  // Not after the cook removed it, and not when no ingredient has an amount.
+  const shownKey = ingredientsKey(shown!);
+  const est = shown!.nutrition;
+  const autoEstimate =
+    !shown!.nutrition_off &&
+    shown!.ingredients.some((i) => i.amount.trim()) &&
+    (!est || est.for_ingredients !== shownKey || Number(est.version.replace(/\D/g, "")) < 6)
+      ? shownKey
+      : null;
+
   return (
     <AllNotesProvider>
+    {/* Servings scale the amounts and the nutrition; starts from the estimate's servings and
+        resets when you switch iteration or re-estimate (student, Nov 28). */}
+    <ScaleProvider key={selected?.id ?? "original"} base={shown!.nutrition?.servings ?? null}
+      suggested={shown!.nutrition?.servings_source === "suggested"}
+      grams={ingredientGrams(shown!, shown!.nutrition)}
+      serving={shown!.nutrition ? { size: shown!.nutrition.serving_size, grams: shown!.nutrition.serving_grams } : null}
+    >
     <main className="space-y-6">
       {/* Breadcrumb and the "All notes" switch share one line; the recipe's name is the title below (student, Nov 28). */}
       {/* The breadcrumb is replaced by the iteration control (student, Nov 28): tap it to open
@@ -125,6 +148,7 @@ export default async function RecipePage({ params, searchParams }: PageProps<"/r
 
       <RecipeView
         recipe={shown!}
+        autoEstimate={autoEstimate}
         cookName={dictation.cook_name}
         editableRecipeId={recipe.id}
         iterationId={selected?.id ?? null}
@@ -140,6 +164,13 @@ export default async function RecipePage({ params, searchParams }: PageProps<"/r
           stays calm (student, Nov 28). Open it to see or edit them. */}
       {/* Notes and Send are one block, set well apart from the tags above (student, Nov 28). */}
       <div className="pt-10">
+      {/* Nutrition (issue #14): one folded row, above the notes (they share a line). */}
+      <NutritionPanel
+        recipeId={recipe.id}
+        iterationId={selected?.id ?? null}
+        nutrition={shown!.nutrition ?? null}
+        stale={!!shown!.nutrition && shown!.nutrition.for_ingredients !== ingredientsKey(shown!)}
+      />
       <details className="group border-y border-ls-ink">
         <summary
           className={`flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 py-3 font-ls-sans text-xs font-medium uppercase tracking-[0.18em] hover:bg-ls-ink/[0.04] active:bg-ls-ink/[0.08] ${focusRing}`}
@@ -211,6 +242,7 @@ export default async function RecipePage({ params, searchParams }: PageProps<"/r
       </div>
 
     </main>
+    </ScaleProvider>
     </AllNotesProvider>
   );
 }
