@@ -1,7 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
-import { updateIngredients } from "@/app/actions";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { estimateRecipeNutrition, updateIngredients } from "@/app/actions";
 import type { Recipe } from "@/lib/ai/schema";
 import type { ActionState } from "@/lib/types";
 import { IngredientList } from "./IngredientList";
@@ -40,9 +40,21 @@ export function EditableIngredients({
     was.current = editing;
   }, [editing]);
 
+  // After a save that changes the ingredients, the nutrition estimate (and its weights)
+  // updates by itself (student, Nov 28). Draft wording: for the student to review.
+  const [updating, startUpdate] = useTransition();
+  const [updateError, setUpdateError] = useState<string | null>(null);
+  const reestimate = () =>
+    startUpdate(async () => {
+      setUpdateError(null);
+      const r = await estimateRecipeNutrition(recipeId, iterationId, {});
+      if (r.error) setUpdateError(r.error);
+    });
+
   const [state, action, pending] = useActionState<ActionState, FormData>(async (prev, fd) => {
     const result = await updateIngredients(recipeId, cookName ?? "", iterationId, prev, fd);
     if (result.saved) setEditing(false);
+    if (result.reestimate) reestimate();
     return result;
   }, {});
 
@@ -71,6 +83,16 @@ export function EditableIngredients({
       </div>
       {!editing && <UnitsRow />}
       {!editing && <ScaleNote />}
+      <p role="status" className="flex items-center gap-2 text-[13px] text-ls-muted empty:hidden">
+        {!editing && updating && (
+          <>
+            <Spinner /> Updating weights and nutrition…
+          </>
+        )}
+        {!editing && !updating && updateError && (
+          <span className="text-ls-error">Couldn&apos;t update the weights and nutrition: {updateError}</span>
+        )}
+      </p>
 
       {!editing ? (
         <IngredientList ingredients={ingredients} cookName={cookName} />

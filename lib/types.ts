@@ -87,6 +87,8 @@ export function toQuestion(q: QuestionRow): Question {
 export type ActionState = {
   error?: string;
   saved?: boolean;
+  /** Saved ingredients no longer match the nutrition estimate: re-run it (student, Nov 28). */
+  reestimate?: boolean;
   fieldErrors?: Record<string, string>;
   values?: Record<string, string>;
 };

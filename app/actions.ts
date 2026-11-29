@@ -14,7 +14,7 @@ import { draftRecipe, finalizeRecipe, ModelError, RateLimitError } from "@/lib/a
 import type { Answer, AnswerSource } from "@/lib/ai/schema";
 import { supabaseForUser } from "@/lib/supabase/server";
 import { AiLimitError, recordAiCall } from "@/lib/ai/limits";
-import { estimateNutrition } from "@/lib/ai/nutrition";
+import { estimateNutrition, ingredientsKey } from "@/lib/ai/nutrition";
 import { UsdaError } from "@/lib/ai/usda";
 import { deletePhotos, MAX_PHOTOS_PER_ENTRY, readPhoto, savePhoto } from "@/lib/photos";
 import {
@@ -560,7 +560,11 @@ export async function updateIngredients(
     return { error: "Couldn't save the ingredients. Your changes are still here. Try again." };
   }
   revalidatePath(`/r/${recipeId}`);
-  return { saved: true };
+  // With an estimate, the page re-runs it so the weights and nutrition follow the edit
+  // (student, Nov 28: "re-estimate after each edit"). It goes through estimateRecipeNutrition,
+  // with the same sign-in, RLS, and AI limits.
+  const n = (row.recipe as { nutrition?: { for_ingredients: string } }).nutrition;
+  return { saved: true, reestimate: !!n && n.for_ingredients !== ingredientsKey({ ingredients }) };
 }
 
 // ---------------------------------------------------------------------------

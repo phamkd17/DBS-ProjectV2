@@ -1342,5 +1342,10 @@ Questions (answer / Use suggestion / leave blank) → Recipe page (labeled why,
   on three runs, 49–50/50 overall (misses: a short explanation giving per-tbsp grams).
 - A serving's weight sits at the right of the Units line, under Serves (student):
   "252 g (1 cup) a serving", following Units. It stays the same when you scale.
+- Weights update by themselves (student's pick, over a manual "Estimate again" link):
+  saving ingredients that no longer match the estimate re-runs it in the background
+  ("Updating weights and nutrition…" under the heading). Only on recipes that already
+  have an estimate; one AI call per such save, through the same limits. Checked on the
+  student's yogurt recipe: 1 tsp vanilla = 4 g.
 - Matching an estimate line to an ingredient: exact "amount item" first, then the
   closest line containing the ingredient's name (`lib/grams.ts`).

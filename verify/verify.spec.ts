@@ -367,6 +367,21 @@ test("core task as a new person, every screen at 390 and 1440", async ({ page, b
   await check(page, "units-both", { keyboard: true });
   await page.reload();
   await expect(units.getByRole("button", { name: "Both" })).toHaveAttribute("aria-pressed", "true"); // remembered
+  // Editing an ingredient re-runs the estimate, so its weight follows (student, Nov 28).
+  const sugarRow = ingList.getByRole("listitem").filter({ hasText: "sugar" });
+  const editSugar = async (amount: string) => {
+    await mr.getByRole("button", { name: "Edit ingredients" }).click();
+    await mr.getByRole("textbox", { name: /^Amount of .*sugar/ }).fill(amount);
+    await mr.getByRole("button", { name: "Save ingredients" }).click();
+    await expect(mr.getByText("Updating weights and nutrition…")).toBeVisible();
+    await expect(mr.getByText("Updating weights and nutrition…")).toBeHidden({ timeout: 180_000 });
+    await expect(mr.getByText(/Couldn.t update the weights/)).toHaveCount(0);
+  };
+  await editSugar("1/4 cup");
+  await expect(sugarRow).toHaveText(new RegExp(`^[\\d,]+ g \\(1/4 cup\\) sugar`));
+  await check(page, "units-after-edit");
+  await editSugar("1/3 cup"); // back, for the scaling checks below
+  await expect(sugarRow).toHaveText(new RegExp(`^[\\d,]+ g \\(1/3 cup\\) sugar`));
   await units.getByRole("button", { name: "Volume" }).click();
   await expect(milkRow).toHaveText(/^1\/2 gallon whole milk/);
   await nut.locator("> summary").click(); // the reload closed it
