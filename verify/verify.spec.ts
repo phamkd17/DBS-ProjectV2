@@ -360,7 +360,7 @@ test("core task as a new person, every screen at 390 and 1440", async ({ page, b
   const milkRow = ingList.getByRole("listitem").filter({ hasText: "whole milk" });
   await expect(units.getByRole("button", { name: "Both" })).toHaveAttribute("aria-pressed", "true"); // the default
   await expect(milkRow).toHaveText(/^[\d,]+ g \(1\/2 gallon\) whole milk/); // grams first, volume in ( )
-  await expect(ingList.getByText(/^[\d,]+ g \(.+\) a serving$/)).toBeVisible(); // the serving's weight
+  await expect(ingList.getByRole("group", { name: "Servings" }).getByText(/^[\d,]+ g \(.+\) each$/)).toBeVisible(); // the serving's weight, under Serves
   await check(page, "units-both", { keyboard: true });
   await units.getByRole("button", { name: "Grams" }).click();
   await expect(milkRow).toHaveText(/^[\d,]+ g whole milk/); // e.g. 1,816 g whole milk

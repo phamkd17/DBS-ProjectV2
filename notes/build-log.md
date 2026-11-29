@@ -1353,5 +1353,7 @@ Questions (answer / Use suggestion / leave blank) → Recipe page (labeled why,
   weights (< n6). Once per ingredient list, so a failure doesn't loop. "Remove estimate"
   now also turns this off for that recipe (`nutrition_off`); "Estimate nutrition" turns
   it back on. Units default changed to **Both** (student).
+- "More cohesive" (student): the serving's weight moved from the Units line to right
+  under the stepper, in the same 15px Slate/Ink as "Serves 8": "252 g (1 cup) each".
 - Matching an estimate line to an ingredient: exact "amount item" first, then the
   closest line containing the ingredient's name (`lib/grams.ts`).

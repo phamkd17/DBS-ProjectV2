@@ -149,25 +149,17 @@ function ServingWeight() {
   const units = s.grams ? s.units : "both";
   const text =
     !g ? size : units === "volume" && size ? size : units === "grams" || !size ? fmtGrams(g) : <>{fmtGrams(g)} <span className="text-ls-muted">({size})</span></>;
+  // Same type as "Serves 8" above it, so the two read as one: "Serves 8 / 269 g each" (student, Nov 28).
   return (
-    <p className="text-[13px] text-ls-muted">
-      <span className="font-medium text-ls-ink">{text}</span> a serving
+    <p className="max-w-56 text-right text-[15px] leading-tight text-ls-muted">
+      <span className="font-medium text-ls-ink tabular-nums">{text}</span> each
     </p>
   );
 }
 
-/** Under the Ingredients heading: Units on the left, a serving's weight on the right (under Serves). */
+/** Under the Ingredients heading: Volume · Grams · Both. */
 export function UnitsRow() {
-  const s = useContext(ScaleContext);
-  if (!s?.grams && !s?.serving?.grams && !s?.serving?.size) return null;
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-      <UnitsToggle />
-      <div className="ml-auto">
-        <ServingWeight />
-      </div>
-    </div>
-  );
+  return <UnitsToggle />;
 }
 
 // Small and quiet (student, Nov 28: "less intrusive"): a 28px hairline square that still
@@ -181,8 +173,10 @@ export function ScaleControl() {
   const label = base ? "Serves" : "Batch";
   const min = base ? n <= 1 : n <= BATCH[0];
   const max = base ? n >= Math.max(base * 10, 12) : n >= BATCH[BATCH.length - 1];
+  // The serving's weight sits right under the stepper, as one block (student, Nov 28: "more cohesive").
   return (
-      <div role="group" aria-label={base ? "Servings" : "Batch size"} className="flex items-center gap-x-2 text-[15px] text-ls-muted">
+    <div role="group" aria-label={base ? "Servings" : "Batch size"} className="flex flex-col items-end gap-1">
+      <div className="flex items-center gap-x-2 text-[15px] text-ls-muted">
         <span>{label}</span>
         <button type="button" className={stepButton} onClick={() => step(-1)} disabled={min} aria-label={base ? "Fewer servings" : "Smaller batch"}>
           −
@@ -194,6 +188,8 @@ export function ScaleControl() {
           +
         </button>
       </div>
+      {base && <ServingWeight />}
+    </div>
   );
 }
 
