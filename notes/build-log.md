@@ -1331,5 +1331,16 @@ Questions (answer / Use suggestion / leave blank) → Recipe page (labeled why,
 - After an ingredient edit the estimate is out of date; the switch first disappeared
   (student asked why). Now ingredients that didn't change keep their grams and edited
   ones show as written until "Estimate again".
+- Amounts written as a weight ("5.3 to 6 oz") show only grams in Both: there's no
+  volume to put in parentheses (student pointed it out).
+- Skipped ingredients had no grams (vanilla: "optional, negligible calories"). Prompt
+  n6: every skipped entry also gives the weight of its amount, only for Units, never
+  counted. The first wording, with a water example, made the model count water; and it
+  still did about half the time, so the app now moves any matched food with no
+  nutrients (water, ice) to "Not counted" itself. Eval: two new checks (the soup's
+  skipped water has ≈ 946 g; no weight made up for "salt, to taste"); must-pass 10/10
+  on three runs, 49–50/50 overall (misses: a short explanation giving per-tbsp grams).
+- A serving's weight sits at the right of the Units line, under Serves (student):
+  "252 g (1 cup) a serving", following Units. It stays the same when you scale.
 - Matching an estimate line to an ingredient: exact "amount item" first, then the
   closest line containing the ingredient's name (`lib/grams.ts`).

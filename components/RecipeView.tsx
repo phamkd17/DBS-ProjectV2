@@ -6,7 +6,7 @@ import { IngredientList, partHeading, recipeHasNotes } from "./IngredientList";
 import { partsOf, runsByPart } from "@/lib/types";
 import { SourceBadge, Transcript } from "./ui";
 import type { ReactNode } from "react";
-import { ScaleControl, ScaleNote, UnitsToggle } from "./Scale";
+import { ScaleControl, ScaleNote, UnitsRow } from "./Scale";
 
 type Props = {
   recipe: Recipe;
@@ -52,7 +52,7 @@ export function RecipeView({ recipe, transcript, cookName, editedAt, editableRec
               <ScaleControl />
             </div>
           </div>
-          <UnitsToggle />
+          <UnitsRow />
           <ScaleNote />
           <IngredientList ingredients={recipe.ingredients} cookName={cookName} />
         </section>

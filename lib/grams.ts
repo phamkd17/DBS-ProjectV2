@@ -48,6 +48,8 @@ export function ingredientGrams(recipe: Pick<Recipe, "ingredients">, nutrition: 
 function matchGrams(ingredients: { amount: string; item: string }[], nutrition: Nutrition): (number | null)[] | null {
   const recipe = { ingredients };
   const out: (number | null)[] = recipe.ingredients.map(() => null);
+  // Counted ingredients, then skipped ones that have a weight (vanilla, water: n6+).
+  const weighed = [...nutrition.items, ...nutrition.skipped.filter((s): s is typeof s & { grams: number } => !!s.grams)];
   const used = new Set<number>();
   // The estimate names each ingredient "as written" ("1/2 gallon whole milk"). Exact
   // matches first, then the closest one containing the ingredient's name.
@@ -62,13 +64,13 @@ function matchGrams(ingredients: { amount: string; item: string }[], nutrition: 
       const line = norm(`${ing.amount} ${ing.item}`);
       const name = norm(ing.item);
       let best = -1;
-      nutrition.items.forEach((item, j) => {
+      weighed.forEach((item, j) => {
         if (used.has(j) || !test(norm(item.ingredient), line, name)) return;
-        if (best < 0 || Math.abs(item.ingredient.length - line.length) < Math.abs(nutrition.items[best].ingredient.length - line.length)) best = j;
+        if (best < 0 || Math.abs(item.ingredient.length - line.length) < Math.abs(weighed[best].ingredient.length - line.length)) best = j;
       });
       if (best >= 0) {
         used.add(best);
-        out[i] = nutrition.items[best].grams;
+        out[i] = weighed[best].grams;
       }
     });
   }

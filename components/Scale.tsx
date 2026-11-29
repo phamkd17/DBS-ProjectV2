@@ -31,6 +31,8 @@ type Scale = {
   grams: (number | null)[] | null;
   units: Units;
   setUnits: (u: Units) => void;
+  /** One serving from the estimate: "1 cup", about 238 g. It stays the same size when you scale. */
+  serving: { size?: string; grams?: number | null } | null;
 };
 const ScaleContext = createContext<Scale | null>(null);
 
@@ -38,8 +40,10 @@ export function ScaleProvider({
   base,
   suggested = false,
   grams = null,
+  serving = null,
   children,
 }: {
+  serving?: { size?: string; grams?: number | null } | null;
   grams?: (number | null)[] | null;
   base: number | null;
   /** The starting servings are the AI's suggestion. Labeled Suggested in the Nutrition panel;
@@ -74,7 +78,7 @@ export function ScaleProvider({
       return BATCH[Math.min(Math.max(0, i), BATCH.length - 1)];
     });
   return (
-    <ScaleContext.Provider value={{ factor, base, suggested, n, step, reset: () => setN(base ?? 1), grams, units: grams ? units : "volume", setUnits }}>{children}</ScaleContext.Provider>
+    <ScaleContext.Provider value={{ factor, base, suggested, n, step, reset: () => setN(base ?? 1), grams, units: grams ? units : "volume", setUnits, serving }}>{children}</ScaleContext.Provider>
   );
 }
 
@@ -82,6 +86,12 @@ export function ScaleProvider({
 export function useScaleFactor() {
   return useContext(ScaleContext)?.factor ?? 1;
 }
+
+// The amount itself is a weight: "500 g", "5.3 to 6 oz", "about 2 lb" (not "1 can (14 oz)", not "8 fl oz").
+const METRIC = "g|grams?|kg";
+const IMPERIAL = "oz|ounces?|lbs?|pounds?";
+const weightIn = (amount: string, units: string) =>
+  new RegExp(String.raw`^\D*[\d.\/½⅓⅔¼¾⅛]+(\s*(-|–|to)\s*[\d.\/½⅓⅔¼¾⅛]+)?\s*(${units})\b`, "i").test(amount.trim());
 
 const fmtGrams = (g: number) => `${g >= 10 ? Math.round(g).toLocaleString() : Math.round(g * 10) / 10} g`;
 
@@ -94,8 +104,9 @@ export function ScaledAmount({ amount, index }: { amount: string; index?: number
   const factor = s?.factor ?? 1;
   const written = scaleAmount(amount, factor);
   const g = index !== undefined ? s?.grams?.[index] : null;
-  if (!s || s.units === "volume" || !g || /^\D*[\d.\/\s-]+\s*(g|grams?|kg)\b/i.test(amount)) return <>{written}</>;
-  if (s.units === "grams") return <>{fmtGrams(g * factor)}</>;
+  if (!s || s.units === "volume" || !g || weightIn(amount, METRIC)) return <>{written}</>;
+  // Written as a weight ("5.3 to 6 oz"): there's no volume to show beside the grams (student, Nov 28).
+  if (s.units === "grams" || weightIn(amount, IMPERIAL)) return <>{fmtGrams(g * factor)}</>;
   return (
     <>
       {/* Grams first, the volume in parentheses (student, Nov 28). */}
@@ -108,7 +119,7 @@ export function ScaledAmount({ amount, index }: { amount: string; index?: number
  * Units: Volume · Grams · Both, under the Ingredients heading (grams first by default). Only when there are grams
  * (an up-to-date nutrition estimate). Draft wording: for the student to review.
  */
-export function UnitsToggle() {
+function UnitsToggle() {
   const s = useContext(ScaleContext);
   if (!s?.grams) return null;
   return (
@@ -125,6 +136,36 @@ export function UnitsToggle() {
           {u.label}
         </button>
       ))}
+    </div>
+  );
+}
+
+/** One serving's weight, in the chosen units (student, Nov 28). Draft wording: for the student to review. */
+function ServingWeight() {
+  const s = useContext(ScaleContext);
+  const size = s?.serving?.size?.trim();
+  const g = s?.serving?.grams;
+  if (!s || (!g && !size)) return null;
+  const units = s.grams ? s.units : "both";
+  const text =
+    !g ? size : units === "volume" && size ? size : units === "grams" || !size ? fmtGrams(g) : <>{fmtGrams(g)} <span className="text-ls-muted">({size})</span></>;
+  return (
+    <p className="text-[13px] text-ls-muted">
+      <span className="font-medium text-ls-ink">{text}</span> a serving
+    </p>
+  );
+}
+
+/** Under the Ingredients heading: Units on the left, a serving's weight on the right (under Serves). */
+export function UnitsRow() {
+  const s = useContext(ScaleContext);
+  if (!s?.grams && !s?.serving?.grams && !s?.serving?.size) return null;
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+      <UnitsToggle />
+      <div className="ml-auto">
+        <ServingWeight />
+      </div>
     </div>
   );
 }

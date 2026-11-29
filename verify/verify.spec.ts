@@ -363,6 +363,7 @@ test("core task as a new person, every screen at 390 and 1440", async ({ page, b
   await expect(ingList.getByRole("listitem").filter({ hasText: "vanilla bean" })).toHaveText(/^vanilla bean · amount not stated/); // as written
   await units.getByRole("button", { name: "Both" }).click();
   await expect(milkRow).toHaveText(/^[\d,]+ g \(1\/2 gallon\) whole milk/); // grams first, volume in ( )
+  await expect(ingList.getByText(/^[\d,]+ g \(.+\) a serving$/)).toBeVisible(); // the serving's weight
   await check(page, "units-both", { keyboard: true });
   await page.reload();
   await expect(units.getByRole("button", { name: "Both" })).toHaveAttribute("aria-pressed", "true"); // remembered

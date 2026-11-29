@@ -114,6 +114,7 @@ export default async function RecipePage({ params, searchParams }: PageProps<"/r
     <ScaleProvider key={selected?.id ?? "original"} base={shown!.nutrition?.servings ?? null}
       suggested={shown!.nutrition?.servings_source === "suggested"}
       grams={ingredientGrams(shown!, shown!.nutrition)}
+      serving={shown!.nutrition ? { size: shown!.nutrition.serving_size, grams: shown!.nutrition.serving_grams } : null}
     >
     <main className="space-y-6">
       {/* Breadcrumb and the "All notes" switch share one line; the recipe's name is the title below (student, Nov 28). */}

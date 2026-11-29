@@ -20,7 +20,7 @@ import { getConfig, ModelError, RateLimitError } from "./pipeline";
 import { jsonSchemaFor, type Recipe } from "./schema";
 import { NUTRIENTS, searchFood, type Per100g, type UsdaFood } from "./usda";
 
-export const NUTRITION_PROMPT_VERSION = "n5";
+export const NUTRITION_PROMPT_VERSION = "n6";
 const MAX_ROUNDS = 5; // the last round may only report
 const MAX_SEARCHES = 40; // per estimate, to protect the USDA limit
 const MAX_GRAMS = 10_000; // one ingredient in a home recipe
@@ -44,7 +44,8 @@ export type Nutrition = {
   /** About what one serving weighs as served, after cooking (n5+). */
   serving_grams?: number | null;
   items: NutritionItem[];
-  skipped: { ingredient: string; reason: string }[];
+  /** grams (n6+): its weight when it has an amount, only for showing amounts in grams (Units); never counted. */
+  skipped: { ingredient: string; reason: string; grams?: number }[];
   total: Per100g;
   /** The ingredients this was made from, to tell when it's out of date. */
   for_ingredients: string;
@@ -77,6 +78,7 @@ const ReportArgs = z.object({
       z.object({
         ingredient: z.string(),
         reason: z.string().describe('2 to 4 words, e.g. "no amount", "removed before serving", "no calories".'),
+        grams: z.number().describe("Its weight in grams if it has an amount (only to show the amount in grams; not counted). 0 if it has no amount."),
       }),
     )
     .describe("Every ingredient you didn't count, and why."),
@@ -117,6 +119,7 @@ Rules:
 2. Pick the closest generic match. Only report an fdc_id that a search returned. Never make one up.
 3. Convert each amount to grams for the whole recipe. Use a USDA portion weight when one fits ("1 egg = 50 g"); otherwise use a standard kitchen conversion. Say how in grams_basis.
 4. Don't invent amounts. Skip an ingredient, with a short reason, when it has no amount ("salt to taste"), is removed before eating (bay leaf, bones, a marinade you throw away), or has no calories (water, ice).
+   Each skipped entry also has grams: the weight of its amount, only so the page can show it in grams (it is still not counted). No amount: grams 0.
 5. servings: use the recipe's own number if it gives one (servings_source "cook"). Otherwise suggest a reasonable number (servings_source "suggested").
    serving_size: one serving as a kitchen measure, without grams ("1 cup", "1 slice").
    dish_grams: what the WHOLE finished dish would weigh on a kitchen scale (a soup includes its broth). The app divides it by servings. This doesn't change items or skipped.
@@ -267,17 +270,25 @@ export async function estimateNutrition(
 
   // Check the model's answer against what USDA actually returned, then do the math here.
   const items: NutritionItem[] = [];
-  const skipped = [...report.skipped];
+  // A skipped ingredient's weight is only for showing amounts in grams (Units, n6); never counted.
+  const weight = (g: number) => (g > 0 && g <= MAX_GRAMS ? { grams: Math.round(g) } : {});
+  const skipped: Nutrition["skipped"] = report.skipped.map((s) => ({ ingredient: s.ingredient, reason: s.reason, ...weight(s.grams) }));
   for (const it of report.items) {
     const food = seen.get(it.fdc_id);
     if (!food) {
       trace.ungrounded.push(it.fdc_id);
-      skipped.push({ ingredient: it.ingredient, reason: "couldn't match it in USDA" });
+      skipped.push({ ingredient: it.ingredient, reason: "couldn't match it in USDA", ...weight(it.grams) });
       continue;
     }
     if (!(it.grams > 0 && it.grams <= MAX_GRAMS)) {
       trace.badGrams.push(`${it.ingredient}: ${it.grams} g`);
       skipped.push({ ingredient: it.ingredient, reason: "couldn't work out the amount" });
+      continue;
+    }
+    // Water, ice: nothing to count (the model sometimes counts it). Keep its weight for Units.
+    const p = food.per_100g;
+    if (p.kcal < 1 && p.protein_g < 0.5 && p.fat_g < 0.5 && p.carbs_g < 0.5 && p.sodium_mg < 10) {
+      skipped.push({ ingredient: it.ingredient, reason: "no calories", ...weight(it.grams) });
       continue;
     }
     const scaled = Object.fromEntries(NUTRIENTS.map((k) => [k, (food.per_100g[k] * it.grams) / 100])) as Per100g;

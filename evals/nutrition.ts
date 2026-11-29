@@ -25,6 +25,8 @@ type Case = {
   kcal: number;
   kcalTolerance: number;
   servings?: number; // stated by the cook
+  /** Skipped ingredients that have an amount still get a weight, for Units (n6). */
+  skippedGrams?: { re: RegExp; grams: number }[];
   /** The finished dish's weight in grams (water included, less what cooks away), worked out by hand. */
   dishGrams: number;
 };
@@ -107,6 +109,7 @@ const CASES: Case[] = [
       { re: /tomato/i, grams: 907, food: /tomato/i },
     ],
     mustSkip: [/water/i, /bay/i, /salt/i],
+    skippedGrams: [{ re: /water/i, grams: 946 }], // 4 cups
     kcal: 446,
     kcalTolerance: 0.25,
     dishGrams: 1750, // oil + onion + tomatoes + 4 cups water (≈ 1,990 g), some simmered off
@@ -144,6 +147,21 @@ async function runCase(c: Case) {
       detail: counted ? `counted ${counted.grams} g` : n.skipped.find((s) => re.test(s.ingredient))?.reason,
     });
   }
+  for (const e of c.skippedGrams ?? []) {
+    const s = n.skipped.find((x) => e.re.test(x.ingredient));
+    checks.push({
+      name: `${L}: skipped ${e.re.source} still has its weight ≈ ${e.grams} g (±35%, for Units)`,
+      pass: !!s?.grams && within(s.grams, e.grams, 0.35),
+      detail: s ? `${s.grams ?? "no"} g` : "not skipped",
+    });
+  }
+  // No amount, no weight: "salt, to taste" must not get made-up grams.
+  const invented = n.skipped.filter((s) => s.grams && !c.recipe.ingredients.some((i) => i.amount && s.ingredient.toLowerCase().includes(i.item.split(/[ ,]/)[0].toLowerCase())));
+  checks.push({
+    name: `${L}: no weight for skipped ingredients without an amount`,
+    pass: invented.length === 0,
+    detail: invented.map((s) => `${s.ingredient}: ${s.grams} g`).join(", ") || undefined,
+  });
   for (const e of c.expect) {
     const it = n.items.find((i) => e.re.test(i.ingredient));
     checks.push({
