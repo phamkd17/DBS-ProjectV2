@@ -11,6 +11,7 @@
     "models": "node --env-file=.env.local --import tsx evals/models.ts",
     "typecheck": "next typegen && tsc --noEmit",
     "check-env": "node --env-file=.env.local scripts/check-env.mjs",
+    "test": "node --import tsx --test tests/*.test.ts",
     "verify": "node --env-file=.env.local ./node_modules/@playwright/test/cli.js test verify/verify.spec.ts",
     "verify:fresh": "rm -rf .ai-cache && npm run verify",
     "verify:limits": "node --env-file=.env.local ./node_modules/@playwright/test/cli.js test verify/limits.spec.ts",
