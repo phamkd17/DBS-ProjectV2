@@ -18,9 +18,11 @@
   recipe, each with its own notes and a summary page), **components** (a flan's
   caramel and custard), editable **instructions** with food science and taste
   adjustments, a **dish photo** you can crop, and **tags**.
-- **The AI uses a tool now:** **Estimate nutrition** has Gemini look up each
-  ingredient in the **USDA food database** (function calling); the app checks
-  every match is real and does the math. Eval: **40/40**, in about 3 seconds.
+- **The AI uses a tool now:** nutrition has Gemini look up each ingredient in the
+  **USDA food database** (function calling); the app checks every match is real
+  and does the math. It runs by itself, and gives every amount in **grams, cups,
+  or both**. Eval: **73 checks**, every must-pass check passing on 3 runs in a
+  row, in about 3 seconds.
 - **The AI got better and safer:** prompt **p5** splits dishes into components;
   on the same 50 eval checks it scores **47/50 (p4: 45/50)**, with every
   must-pass check passing. Each person gets **20 AI requests an hour / 50 a day**,
@@ -83,6 +85,9 @@
 | **Nutrition with tool calling:** Gemini gets two tools, `search_food` (the app looks the food up in USDA FoodData Central and returns real foods with nutrients per 100 g and USDA's portion weights) and `report_nutrition` (which food and how many grams each ingredient is). The app rejects any food that didn't come from a search and does all the math. The page shows calories a serving, servings labeled Suggested when the AI picked them, and how each ingredient was counted, with links to USDA. Eval (3 recipes worked out by hand): **40/40**, every must-pass check passing | Nutrition facts were on the v2 plan; the AI focus asks for "models… with tools, and evals"; the model never makes up numbers | #14 · `lib/ai/nutrition.ts`, `lib/ai/usda.ts`, `components/NutritionPanel.tsx`, `npm run eval:nutrition` |
 | **Serving size and Remove estimate:** each serving as a kitchen measure with its weight ("1 cup (about 238 g)"); the AI estimates the whole dish's weight and the app divides it | Asked for while testing: grams or cups make "per serving" meaningful; an estimate should be removable | `components/NutritionPanel.tsx`, `removeNutrition` |
 | **A faster model for nutrition:** `gemini-3.5-flash-lite` | On the same eval it scored as well as `gemini-3.5-flash` in ~3 s instead of 2–5 minutes, and kept answering while 3.5-flash returned "high demand" errors | `evals/results/*_nutrition_*` |
+| **Nutrition runs by itself:** when a recipe is made, when its ingredients change, and once for older estimates; **Remove estimate** turns it off for that recipe | Asked for while testing: "when I update an ingredient quantity", weights should follow without a button | `app/r/[id]/page.tsx`, `components/EditableIngredients.tsx` |
+| **Units: Volume · Grams · Both** (Both by default), from the estimate's weights or the cook's own: "15 g (1 tbsp)" and "1/2 cup (100 g)" use the cook's numbers; a volume in the note is read back out; a grams-only amount gets the AI's measure, marked "≈" (prompt **n7**). Rules in one tested function (`npm test`) | Asked for while testing: "I tend to have both volume and grams in some of my recipes" | `lib/scale.ts`, `lib/grams.ts`, `tests/scale.test.ts` |
+| **Nutrition eval grew** to 4 recipes and 73 checks: skipped ingredients still get a weight (n6), the student's custard written in grams (n7), and no made-up measures. Water, which the model sometimes counted, is moved to "Not counted" by the app | Each change to the prompt came with checks, so a fix couldn't break something else | `evals/nutrition.ts` |
 | **AI limits:** 20 requests per person per hour and 50 per day, checked before calling Gemini ("You can make more in about 40 minutes"); a token cap on every call and a cap on prompt size | Required by the v2 brief ("set a rate limit and a token cap"); protects the free Gemini tier (#5) | `lib/ai/limits.ts`, migration `20261128010000_ai_calls.sql`, `npm run verify:limits` |
 
 ## Security
