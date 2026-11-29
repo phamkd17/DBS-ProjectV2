@@ -360,7 +360,20 @@ test("core task as a new person, every screen at 390 and 1440", async ({ page, b
   const milkRow = ingList.getByRole("listitem").filter({ hasText: "whole milk" });
   await expect(units.getByRole("button", { name: "Both" })).toHaveAttribute("aria-pressed", "true"); // the default
   await expect(milkRow).toHaveText(/^[\d,]+ g \(1\/2 gallon\) whole milk/); // grams first, volume in ( )
-  await expect(mr.getByText(/^Per serving: [\d,]+ g \(.+\) · ≈ [\d,]+ kcal$/)).toBeVisible(); // under the title
+  const perServing = mr.getByText(/^Per serving: [\d,]+ g \(.+\)\s*≈ [\d,]+ kcal$/); // under the title
+  await expect(perServing).toBeVisible();
+  // A "·" shows only between two facts on the same line, never alone at a line's start or end (student, Nov 28).
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const stray = await perServing.evaluate((p) => {
+      const edge = p.getBoundingClientRect().left;
+      const facts = [...p.querySelectorAll(":scope > span > span[class*='before:content']")].map((f) => f.getBoundingClientRect());
+      // A dot is visible when its fact isn't pushed past the clipped left edge.
+      return facts.filter((f, i) => f.left + 4 >= edge && !(i > 0 && Math.abs(facts[i - 1].top - f.top) < 2)).length;
+    });
+    expect(stray, `stray dots at ${width}px`).toBe(0);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
   // Title → servings → Ingredients: even gaps between what you see (student, Nov 28).
   for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     await page.setViewportSize(size);

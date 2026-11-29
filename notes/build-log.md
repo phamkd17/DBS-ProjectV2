@@ -1359,5 +1359,8 @@ Questions (answer / Use suggestion / leave blank) → Recipe page (labeled why,
   ("per serving", not "each", was clearer). Units stays under the Ingredients heading.
   Even space title → servings → Ingredients (a hidden legend was adding 12px; the header
   is now a flex column with a gap). Verify measures the two gaps at 390 and 1440.
+- No dangling "·" on a phone when "≈ 182 kcal" wraps (student): the dot goes before each
+  fact and the row is shifted past a clipped left edge, so a fact that starts a line
+  loses its dot. Verify checks for stray dots at 390 and 1440.
 - Matching an estimate line to an ingredient: exact "amount item" first, then the
   closest line containing the ingredient's name (`lib/grams.ts`).

@@ -144,6 +144,8 @@ export function UnitsToggle() {
  * "Per serving: 269 g (1 cup) · ≈ 172 kcal", following Units (student, Nov 28: "per serving",
  * not "each"). A serving stays the same size when you scale. Draft wording: for the student to review.
  */
+const fact = "relative whitespace-nowrap pl-4 before:absolute before:left-1.5 before:font-normal before:text-ls-muted before:content-['·']";
+
 function PerServing() {
   const s = useContext(ScaleContext);
   const size = s?.serving?.size?.trim();
@@ -163,13 +165,16 @@ function PerServing() {
     </>
   );
   return (
-    // Each fact stays whole on a phone; the line breaks between them, not inside one.
-    <p className="text-[15px] text-ls-muted">
-      <span className="whitespace-nowrap">
-        Per serving: <span className="font-medium text-ls-ink tabular-nums">{weight}</span>
+    // Each fact stays whole on a phone, and the line breaks between them. The "·" goes before
+    // each fact, and the row is shifted left past a clipped edge, so a fact that starts a line
+    // loses its dot: no dot left dangling at a line's end (student, Nov 28).
+    <p className="overflow-hidden text-[15px] text-ls-muted">
+      <span className="-ml-4 flex flex-wrap">
+        <span className={fact}>
+          Per serving: <span className="font-medium text-ls-ink tabular-nums">{weight}</span>
+        </span>
+        {kcal ? <span className={`${fact} font-medium text-ls-ink tabular-nums`}>≈ {Math.round(kcal).toLocaleString()} kcal</span> : null}
       </span>
-      {weight && kcal ? " · " : null}
-      {kcal ? <span className="whitespace-nowrap font-medium text-ls-ink tabular-nums">≈ {Math.round(kcal).toLocaleString()} kcal</span> : null}
     </p>
   );
 }
