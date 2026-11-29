@@ -56,7 +56,7 @@ export default async function SharedRecipePage({ params }: PageProps<"/s/[token]
         grams={ingredientGrams(shared.recipe as Recipe, (shared.recipe as NonNullable<RecipeRow["recipe"]>).nutrition)}
         serving={(() => {
           const n = (shared.recipe as NonNullable<RecipeRow["recipe"]>).nutrition;
-          return n ? { size: n.serving_size, grams: n.serving_grams } : null;
+          return n ? { size: n.serving_size, grams: n.serving_grams, kcal: n.servings ? n.total.kcal / n.servings : null } : null;
         })()}
       >
         <RecipeView recipe={shared.recipe} transcript={shared.transcript} cookName={shared.cook_name} />
