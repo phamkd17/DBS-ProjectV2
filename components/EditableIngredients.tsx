@@ -5,7 +5,7 @@ import { estimateRecipeNutrition, updateIngredients } from "@/app/actions";
 import type { Recipe } from "@/lib/ai/schema";
 import type { ActionState } from "@/lib/types";
 import { IngredientList } from "./IngredientList";
-import { ScaleControl, ScaleNote, UnitsRow } from "./Scale";
+import { UnitsToggle } from "./Scale";
 import { PencilButton } from "./InlineEdit";
 import { BulkMoveBar, PartSelect, PartsBar, RowCheck } from "./Parts";
 import { Button, ErrorNote, eyebrow, fieldClass, focusRing, Spinner, textLink } from "./ui";
@@ -79,21 +79,15 @@ export function EditableIngredients({
 
   return (
     <section aria-labelledby="ingredients" className="space-y-2">
-      {/* Serves − 8 + sits on the heading's line, at the right (student, Nov 28). Hidden
-          while editing: the form edits the original amounts. */}
       <div className="flex flex-wrap items-center gap-x-1 gap-y-1">
         <h2 id="ingredients" className="font-ls-serif text-2xl leading-tight">
           Ingredients
         </h2>
         {!editing && <PencilButton ref={pencil} label="Edit ingredients" onClick={start} />}
-        {!editing && (
-          <div className="ml-auto">
-            <ScaleControl />
-          </div>
-        )}
       </div>
-      {!editing && <UnitsRow />}
-      {!editing && <ScaleNote />}
+      {/* Units under the heading; servings are under the recipe title (student, Nov 28).
+          Hidden while editing: the form edits the original amounts. */}
+      {!editing && <UnitsToggle />}
       <p role="status" className="flex items-center gap-2 text-[13px] text-ls-muted empty:hidden">
         {!editing && updating && (
           <>

@@ -1353,7 +1353,11 @@ Questions (answer / Use suggestion / leave blank) → Recipe page (labeled why,
   weights (< n6). Once per ingredient list, so a failure doesn't loop. "Remove estimate"
   now also turns this off for that recipe (`nutrition_off`); "Estimate nutrition" turns
   it back on. Units default changed to **Both** (student).
-- "More cohesive" (student): the serving's weight moved from the Units line to right
-  under the stepper, in the same 15px Slate/Ink as "Serves 8": "252 g (1 cup) each".
+- "More cohesive" (student): tried the weight under the stepper, then a panel under the
+  Ingredients heading; the student liked neither. Picked a cookbook-style facts line
+  under the recipe title: "Serves − 8 +   Per serving: 252 g (1 cup) · ≈ 182 kcal"
+  ("per serving", not "each", was clearer). Units stays under the Ingredients heading.
+  Even space title → servings → Ingredients (a hidden legend was adding 12px; the header
+  is now a flex column with a gap). Verify measures the two gaps at 390 and 1440.
 - Matching an estimate line to an ingredient: exact "amount item" first, then the
   closest line containing the ingredient's name (`lib/grams.ts`).

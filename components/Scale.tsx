@@ -32,7 +32,7 @@ type Scale = {
   units: Units;
   setUnits: (u: Units) => void;
   /** One serving from the estimate: "1 cup", about 238 g. It stays the same size when you scale. */
-  serving: { size?: string; grams?: number | null } | null;
+  serving: { size?: string; grams?: number | null; kcal?: number | null } | null;
 };
 const ScaleContext = createContext<Scale | null>(null);
 
@@ -43,7 +43,7 @@ export function ScaleProvider({
   serving = null,
   children,
 }: {
-  serving?: { size?: string; grams?: number | null } | null;
+  serving?: { size?: string; grams?: number | null; kcal?: number | null } | null;
   grams?: (number | null)[] | null;
   base: number | null;
   /** The starting servings are the AI's suggestion. Labeled Suggested in the Nutrition panel;
@@ -119,11 +119,11 @@ export function ScaledAmount({ amount, index }: { amount: string; index?: number
  * Units: Volume · Grams · Both, under the Ingredients heading (Both by default). Only when there are grams
  * (an up-to-date nutrition estimate). Draft wording: for the student to review.
  */
-function UnitsToggle() {
+export function UnitsToggle() {
   const s = useContext(ScaleContext);
   if (!s?.grams) return null;
   return (
-    <div role="group" aria-labelledby="units-label" className="flex items-center gap-x-1 text-[13px] text-ls-muted">
+    <div role="group" aria-labelledby="units-label" className="flex items-center gap-x-1 text-[15px] text-ls-muted">
       <span id="units-label" className="mr-0.5">Units:</span>
       {UNITS.map((u) => (
         <button
@@ -140,43 +140,71 @@ function UnitsToggle() {
   );
 }
 
-/** One serving's weight, in the chosen units (student, Nov 28). Draft wording: for the student to review. */
-function ServingWeight() {
+/**
+ * "Per serving: 269 g (1 cup) · ≈ 172 kcal", following Units (student, Nov 28: "per serving",
+ * not "each"). A serving stays the same size when you scale. Draft wording: for the student to review.
+ */
+function PerServing() {
   const s = useContext(ScaleContext);
   const size = s?.serving?.size?.trim();
   const g = s?.serving?.grams;
-  if (!s || (!g && !size)) return null;
+  const kcal = s?.serving?.kcal;
+  if (!s || (!g && !size && !kcal)) return null;
   const units = s.grams ? s.units : "both";
-  const text =
-    !g ? size : units === "volume" && size ? size : units === "grams" || !size ? fmtGrams(g) : <>{fmtGrams(g)} <span className="text-ls-muted">({size})</span></>;
-  // Same type as "Serves 8" above it, so the two read as one: "Serves 8 / 269 g each" (student, Nov 28).
+  const weight = !g ? (
+    size
+  ) : units === "volume" && size ? (
+    size
+  ) : units === "grams" || !size ? (
+    fmtGrams(g)
+  ) : (
+    <>
+      {fmtGrams(g)} <span className="font-normal text-ls-muted">({size})</span>
+    </>
+  );
   return (
-    <p className="max-w-56 text-right text-[15px] leading-tight text-ls-muted">
-      <span className="font-medium text-ls-ink tabular-nums">{text}</span> each
+    // Each fact stays whole on a phone; the line breaks between them, not inside one.
+    <p className="text-[15px] text-ls-muted">
+      <span className="whitespace-nowrap">
+        Per serving: <span className="font-medium text-ls-ink tabular-nums">{weight}</span>
+      </span>
+      {weight && kcal ? " · " : null}
+      {kcal ? <span className="whitespace-nowrap font-medium text-ls-ink tabular-nums">≈ {Math.round(kcal).toLocaleString()} kcal</span> : null}
     </p>
   );
 }
 
-/** Under the Ingredients heading: Volume · Grams · Both. */
-export function UnitsRow() {
-  return <UnitsToggle />;
+/**
+ * The recipe's facts, under its title like a cookbook (student, Nov 28): servings with
+ * − and +, then a serving's weight and calories; the scaled note with Reset under them.
+ */
+export function RecipeFacts() {
+  const s = useContext(ScaleContext);
+  if (!s) return null;
+  return (
+    <div className="space-y-1">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <ScaleControl />
+        {s.base && <PerServing />}
+      </div>
+      <ScaleNote />
+    </div>
+  );
 }
 
 // Small and quiet (student, Nov 28: "less intrusive"): a 28px hairline square that still
 // has a ~44px tap area (the ::before reaches past it).
 const stepButton = `relative inline-flex size-7 shrink-0 cursor-pointer items-center justify-center border border-ls-ink/30 text-base leading-none text-ls-ink transition-colors before:absolute before:-inset-2 before:content-[''] hover:border-ls-ink hover:bg-white active:bg-ls-ink/[0.08] disabled:cursor-not-allowed disabled:opacity-40 ${focusRing}`;
 
-export function ScaleControl() {
+function ScaleControl() {
   const s = useContext(ScaleContext);
   if (!s) return null;
   const { base, n, step } = s;
   const label = base ? "Serves" : "Batch";
   const min = base ? n <= 1 : n <= BATCH[0];
   const max = base ? n >= Math.max(base * 10, 12) : n >= BATCH[BATCH.length - 1];
-  // The serving's weight sits right under the stepper, as one block (student, Nov 28: "more cohesive").
   return (
-    <div role="group" aria-label={base ? "Servings" : "Batch size"} className="flex flex-col items-end gap-1">
-      <div className="flex items-center gap-x-2 text-[15px] text-ls-muted">
+      <div role="group" aria-label={base ? "Servings" : "Batch size"} className="flex items-center gap-x-2 text-[15px] text-ls-muted">
         <span>{label}</span>
         <button type="button" className={stepButton} onClick={() => step(-1)} disabled={min} aria-label={base ? "Fewer servings" : "Smaller batch"}>
           −
@@ -188,17 +216,14 @@ export function ScaleControl() {
           +
         </button>
       </div>
-      {base && <ServingWeight />}
-    </div>
   );
 }
 
 /**
- * Under the Ingredients heading while scaled, with the way back to the original
- * (student, Nov 28: keep the control on the heading line; Reset lives here so it fits
- * on a phone). Draft wording: for the student to review.
+ * Under the servings while scaled, with the way back to the original. Draft wording:
+ * for the student to review.
  */
-export function ScaleNote() {
+function ScaleNote() {
   const s = useContext(ScaleContext);
   if (!s || s.factor === 1) return null;
   return (

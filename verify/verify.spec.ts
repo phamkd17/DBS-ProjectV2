@@ -360,7 +360,28 @@ test("core task as a new person, every screen at 390 and 1440", async ({ page, b
   const milkRow = ingList.getByRole("listitem").filter({ hasText: "whole milk" });
   await expect(units.getByRole("button", { name: "Both" })).toHaveAttribute("aria-pressed", "true"); // the default
   await expect(milkRow).toHaveText(/^[\d,]+ g \(1\/2 gallon\) whole milk/); // grams first, volume in ( )
-  await expect(ingList.getByRole("group", { name: "Servings" }).getByText(/^[\d,]+ g \(.+\) each$/)).toBeVisible(); // the serving's weight, under Serves
+  await expect(mr.getByText(/^Per serving: [\d,]+ g \(.+\) · ≈ [\d,]+ kcal$/)).toBeVisible(); // under the title
+  // Title → servings → Ingredients: even gaps between what you see (student, Nov 28).
+  for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    await page.setViewportSize(size);
+    const gaps = await mr.evaluate((root) => {
+      const r = (el: Element | null) => el!.getBoundingClientRect();
+      const text = (el: Element) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return range.getBoundingClientRect();
+      };
+      const title = text(root.querySelector("h1")!);
+      const serves = r(root.querySelector('[aria-label="Servings"]'));
+      const facts = r(root.querySelector('[aria-label="Servings"]')!.parentElement!.parentElement);
+      // The headings' text, not their line boxes (the pencil makes the Ingredients row taller).
+      const ing = text(root.querySelector("#ingredients")!);
+      return { above: Math.round(serves.top - title.bottom), below: Math.round(ing.top - facts.bottom) };
+    });
+    console.log(`[spacing] ${size.width}px: title→servings ${gaps.above}px, servings→Ingredients ${gaps.below}px`);
+    expect(Math.abs(gaps.above - gaps.below)).toBeLessThanOrEqual(4);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
   await check(page, "units-both", { keyboard: true });
   await units.getByRole("button", { name: "Grams" }).click();
   await expect(milkRow).toHaveText(/^[\d,]+ g whole milk/); // e.g. 1,816 g whole milk
@@ -404,11 +425,13 @@ test("core task as a new person, every screen at 390 and 1440", async ({ page, b
   await expect(ings.getByText("2/3 cup", { exact: true })).toBeVisible(); // was 1/3 cup
   await expect(mr.getByText(/the instructions aren.t, so check times/)).toBeVisible();
   await check(page, "servings-scaled", { keyboard: true });
-  // The control stays on the Ingredients heading line, at 390 too (student, Nov 28).
+  // The servings sit under the recipe title, above Ingredients (student, Nov 28).
+  const tBox = (await mr.getByRole("heading", { level: 1 }).boundingBox())!;
   const hBox = (await ings.getByRole("heading", { name: "Ingredients" }).boundingBox())!;
   const cBox = (await batch.boundingBox())!;
-  expect(Math.abs(hBox.y + hBox.height / 2 - (cBox.y + cBox.height / 2))).toBeLessThan(12);
-  await ings.getByRole("button", { name: "Reset to 1×" }).click();
+  expect(cBox.y).toBeGreaterThan(tBox.y + tBox.height - 1);
+  expect(cBox.y + cBox.height).toBeLessThan(hBox.y + 1);
+  await mr.getByRole("button", { name: "Reset to 1×" }).click();
   await expect(ings.getByText("1/2 gallon", { exact: true })).toBeVisible();
   await page.reload();
   await expect(mr.getByRole("group", { name: "Batch size" }).getByText("1×")).toBeVisible(); // never saved
