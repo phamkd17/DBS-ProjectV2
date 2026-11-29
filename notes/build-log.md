@@ -1368,5 +1368,10 @@ Questions (answer / Use suggestion / leave blank) → Recipe page (labeled why,
   "15 g (1 tbsp) Bourbon", Volume "1 tbsp Bourbon", Grams as before. A note that's only
   the measure is hidden in Both and Volume (it would repeat). Notes that aren't a
   measure ("let it come to room temperature") are left alone.
+- Both in the amount, as the cook types them (student: "I tend to have both volume and
+  grams"): "15 g (1 tbsp)", "1/2 cup (100 g)", "100 g / 1/2 cup", "3 (45 g)". The cook's
+  grams win over the estimate's. "1 can (14 oz)" is a can size, not grams, and stays.
+  All the rules are one pure function (`showAmount` in `lib/scale.ts`) with unit tests:
+  `npm test` (`tests/scale.test.ts`).
 - Matching an estimate line to an ingredient: exact "amount item" first, then the
   closest line containing the ingredient's name (`lib/grams.ts`).
