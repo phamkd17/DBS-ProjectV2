@@ -7,8 +7,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { scaleAmount, showAmount, splitDual, volumeFromNote, type Units } from "../lib/scale";
 
-const show = (amount: string, units: Units, extra: { note?: string; item?: string; grams?: number; factor?: number } = {}) => {
-  const r = showAmount({ amount, units, factor: extra.factor ?? 1, grams: extra.grams, note: extra.note, item: extra.item, weighed: true });
+const show = (amount: string, units: Units, extra: { note?: string; item?: string; grams?: number; factor?: number; aiVolume?: string } = {}) => {
+  const r = showAmount({ amount, units, factor: extra.factor ?? 1, grams: extra.grams, note: extra.note, item: extra.item, aiVolume: extra.aiVolume, weighed: true });
   return r.paren ? `${r.main} (${r.paren})` : r.main;
 };
 
@@ -33,6 +33,15 @@ test("grams in the amount, the volume in the note", () => {
   assert.equal(show("100 g", "both", { note: "1/2 cup", item: "Sugar", factor: 2 }), "200 g (1 cup)");
   assert.equal(show("2 g", "both", { item: "Vanilla extract" }), "2 g"); // no volume anywhere
   assert.equal(show("50 g", "both", { note: "Let it come to room temperature", item: "Butter" }), "50 g");
+});
+
+test("grams only: the AI's measure, marked ≈; the cook's own volume always wins", () => {
+  assert.equal(show("2 g", "both", { item: "Vanilla extract", aiVolume: "1/2 tsp" }), "2 g (≈ 1/2 tsp)");
+  assert.equal(show("2 g", "volume", { item: "Vanilla extract", aiVolume: "1/2 tsp" }), "≈ 1/2 tsp");
+  assert.equal(show("2 g", "grams", { item: "Vanilla extract", aiVolume: "1/2 tsp" }), "2 g");
+  assert.equal(show("2 g", "both", { aiVolume: "1/2 tsp", factor: 2 }), "4 g (≈ 1 tsp)");
+  assert.equal(show("15 g", "both", { note: "1 tbsp", item: "Bourbon", aiVolume: "3 tsp" }), "15 g (1 tbsp)");
+  assert.equal(show("15 g (1 tbsp)", "both", { aiVolume: "3 tsp" }), "15 g (1 tbsp)");
 });
 
 test("a volume in the amount, grams from the estimate", () => {
