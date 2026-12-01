@@ -16,7 +16,6 @@ type Row = DictationRow & {
 };
 
 
-// Draft wording: for the student to review.
 const TABS = {
   ideas: {
     label: "Ideas",

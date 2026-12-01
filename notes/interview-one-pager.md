@@ -1,8 +1,7 @@
 # Interview one-pager: Culinary Lab Book v2 (AI focus)
 
-> *Draft, for me to put in my own words.* Section 2 is the long version, to study
-> from; the rest fits a page. Each section answers one of the
-> interview questions: tracing a request, identity and access, where API calls
+> Section 2 is the long version, to study from; the rest fits a page. Each
+> section answers one of the interview questions: tracing a request, identity and access, where API calls
 > happen and why, a failing test, and what I stopped the agent from doing.
 
 **What it is:** a lab notebook for developing recipes. Rough kitchen notes go in;

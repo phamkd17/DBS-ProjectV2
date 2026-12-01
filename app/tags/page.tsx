@@ -15,7 +15,7 @@ type Entry = {
 };
 type Row = TagRow & { entry_sections: { dictations: Entry | null }[] };
 
-// All tags, each with its recipes (student, Nov 21). Draft wording: for the student to review.
+// All tags, each with its recipes (student, Nov 21).
 export default async function TagsPage() {
   const supabase = await supabaseForUser();
   // RLS: only your tags, your links, and your entries come back.

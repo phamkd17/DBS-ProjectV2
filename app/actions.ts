@@ -1053,7 +1053,6 @@ export async function estimateRecipeNutrition(recipeId: string, iterationId: str
   try {
     ({ nutrition } = await estimateNutrition(row.recipe, () => recordAiCall(supabase, "nutrition")));
   } catch (err) {
-    // Draft wording: for the student to review.
     if (err instanceof AiLimitError || err instanceof RateLimitError || err instanceof UsdaError) {
       if (err instanceof UsdaError) console.error("[usda]", err.message, err.detail ?? "");
       return { error: err.message };

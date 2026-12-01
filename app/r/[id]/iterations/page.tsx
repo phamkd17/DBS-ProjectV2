@@ -14,7 +14,7 @@ function longDate(d: string) {
 
 /**
  * Iteration summary (student, Nov 28): every iteration's date and notes on one page,
- * oldest first, each linking to that version of the recipe. Draft wording.
+ * oldest first, each linking to that version of the recipe.
  */
 export default async function IterationSummaryPage({ params }: PageProps<"/r/[id]/iterations">) {
   const { id } = await params;

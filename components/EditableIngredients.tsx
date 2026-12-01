@@ -46,7 +46,7 @@ export function EditableIngredients({
 
   // The nutrition estimate (and its weights) runs by itself: when a recipe is new, after
   // an ingredient edit, or when it's from before weights (student, Nov 28). Once per
-  // ingredient list, so a failure doesn't retry in a loop. Draft wording: for the student to review.
+  // ingredient list, so a failure doesn't retry in a loop.
   const [updating, startUpdate] = useTransition();
   const [updateError, setUpdateError] = useState<string | null>(null);
   const reestimate = () =>

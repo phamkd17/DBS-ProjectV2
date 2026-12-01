@@ -27,7 +27,6 @@ function longDate(d: string) {
  * breadcrumb. Mostly hidden: one line ("Iteration 2 · Nov 28 ▾") until tapped. Open, it
  * lists every iteration, "+ New iteration" (copies the one you're viewing; then edit it
  * with the pencils), this iteration's date and notes, and the Iteration summary.
- * Draft wording, for the student to review.
  */
 export function IterationBar({
   recipeId,

@@ -1,8 +1,7 @@
 # Talking points: what we did and why
 
-> Draft notes, written by the agent as we go, for you to speak from in class
-> (Nov 17) and at the fair (Dec 1). Put them in your own words before you
-> present. The decisions are logged in `notes/build-log.md`.
+> Notes to speak from in class (Nov 17) and at the fair (Dec 1), written as we
+> went. The decisions are logged in `notes/build-log.md`.
 >
 > The course asks you to be ready to explain: **tracing a request, where
 > identity and access are decided, where API calls happen and why, what the

@@ -95,7 +95,7 @@ export type ActionState = {
 // Tags in the Recipes tab (student, Nov 21). Your own list; a recipe can have several.
 // Stored in the `sections` table (they were first called sections).
 export type TagRow = { id: string; name: string; created_at: string };
-/** Offered when you have no tags yet. Draft names: for the student to review. */
+/** Offered when you have no tags yet. */
 export const STARTER_TAGS = ["American", "Indian", "Mexican", "Desserts"];
 
 // ---------------------------------------------------------------------------

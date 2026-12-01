@@ -117,7 +117,6 @@ export async function searchFood(rawQuery: string): Promise<UsdaFood[]> {
   } catch (err) {
     throw new UsdaError("The USDA food database didn't answer. Try again in a minute.", String(err));
   }
-  // Draft wording: for the student to review.
   if (res.status === 429) throw new UsdaError("The USDA food database is busy (its free limit is used up). Try again in an hour.");
   if (!res.ok) throw new UsdaError(`The USDA food database isn't working right now (${res.status}). Try again later.`);
   const body = (await res.json()) as { foods?: RawFood[] };

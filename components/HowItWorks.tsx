@@ -1,5 +1,4 @@
 // Issue #1 / #4: the three tabs, explained with icons instead of paragraphs.
-// Draft wording: for the student to review.
 
 const STEPS = [
   { tab: "Ideas", line: "Save what inspires you", Icon: BulbIcon },

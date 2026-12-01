@@ -41,7 +41,6 @@ export async function recordAiCall(supabase: SupabaseClient, kind: "draft" | "fi
   }
   const times = (data ?? []).map((r) => Date.parse(r.created_at));
   const lastHour = times.filter((t) => t > now - 3600_000);
-  // Draft wording: for the student to review.
   if (times.length >= AI_LIMITS.perDay) {
     throw new AiLimitError(
       `You've used today's ${AI_LIMITS.perDay} AI requests. You can make more ${inAbout(times[0] + 24 * 3600_000 - now)}. Your kitchen notes are saved.`,

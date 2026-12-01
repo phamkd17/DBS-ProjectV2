@@ -133,7 +133,7 @@ export function MeasureNote({ amount, note, item, children }: { amount: string; 
 
 /**
  * Units: Volume · Grams · Both, under the Ingredients heading (Both by default). Only when there are grams
- * (an up-to-date nutrition estimate). Draft wording: for the student to review.
+ * (an up-to-date nutrition estimate).
  */
 export function UnitsToggle() {
   const s = useContext(ScaleContext);
@@ -158,7 +158,7 @@ export function UnitsToggle() {
 
 /**
  * "Per serving: 269 g (1 cup) · ≈ 172 kcal", following Units (student, Nov 28: "per serving",
- * not "each"). A serving stays the same size when you scale. Draft wording: for the student to review.
+ * not "each"). A serving stays the same size when you scale.
  */
 const fact = "relative whitespace-nowrap pl-4 before:absolute before:left-1.5 before:font-normal before:text-ls-muted before:content-['·']";
 
@@ -241,8 +241,7 @@ function ScaleControl() {
 }
 
 /**
- * Under the servings while scaled, with the way back to the original. Draft wording:
- * for the student to review.
+ * Under the servings while scaled, with the way back to the original.
  */
 function ScaleNote() {
   const s = useContext(ScaleContext);
