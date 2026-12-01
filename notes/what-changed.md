@@ -4,7 +4,7 @@
 > points back to the v1 test with my cousin (`notes/v2-plan.md`), a v2 plan item
 > (GitHub issues #1–#15), or a decision I made while building
 > (`notes/decisions.md`; implementation notes in `notes/build-log.md`).
-> Compare the code with v1: `git diff v1..main`. *Draft, for me to review.*
+> Compare the code with v1: `git diff v1..main`.
 
 ## In short
 

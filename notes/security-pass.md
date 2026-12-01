@@ -1,7 +1,7 @@
 # Security pass (v2)
 
 > What I checked, what I found, and what I fixed (v2 brief). Nov 28, branch
-> `ai-limits`. Draft for me to review.
+> `ai-limits`.
 
 ## How the app is protected
 

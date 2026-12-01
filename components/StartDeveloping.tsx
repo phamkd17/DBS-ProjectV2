@@ -7,7 +7,6 @@ import { AiBadge, Button, Spinner } from "./ui";
 /**
  * Shown instead of the AI step when a dictation isn't in Development.
  * The AI recipe step only lives in Development (student's rule, Nov 15).
- * Draft wording: for the student to review.
  */
 export function StartDeveloping({ dictationId, primary = true }: { dictationId: string; primary?: boolean }) {
   const [pending, start] = useTransition();

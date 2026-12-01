@@ -7,7 +7,6 @@ import type { Per100g } from "@/lib/ai/usda";
 import { useScaleFactor } from "./Scale";
 import { AiBadge, Button, Chevron, eyebrow, focusRing, formatDate, SourceBadge, Spinner, textLink } from "@/components/ui";
 
-// Draft wording throughout: for the student to review.
 const STATS: { key: keyof Per100g; label: string; unit: string }[] = [
   { key: "kcal", label: "Calories", unit: "" },
   { key: "protein_g", label: "Protein", unit: " g" },

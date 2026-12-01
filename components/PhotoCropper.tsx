@@ -5,7 +5,7 @@ import Cropper, { type Area } from "react-easy-crop";
 import { cropPhoto, PHOTO_OPEN_ERROR } from "@/lib/shrinkPhoto";
 import { Button, chipClass, eyebrow, focusRing, Spinner } from "./ui";
 
-// Shapes to crop to (student, Nov 28: different sizes, and no empty space). Draft names.
+// Shapes to crop to (student, Nov 28: different sizes, and no empty space).
 const SHAPES = [
   { key: "original", label: "Original" },
   { key: "square", label: "Square", aspect: 1 },

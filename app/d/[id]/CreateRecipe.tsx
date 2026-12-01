@@ -10,7 +10,6 @@ import type { ActionState } from "@/lib/types";
 /**
  * The AI step. Marked clearly, and only enabled after the user confirms the
  * words are complete, so the model (and the free-tier quota) is used on purpose.
- * Draft wording: for the student to review.
  */
 export function CreateRecipe({ dictationId }: { dictationId: string }) {
   const [state, action, pending] = useActionState<ActionState>(createRecipe.bind(null, dictationId), {});

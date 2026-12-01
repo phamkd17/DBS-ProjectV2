@@ -2,7 +2,7 @@
 
 > About 3 minutes, live on dbs-project-v2.vercel.app. Show it on my phone
 > (390px is what it's built for) or on the laptop with the phone as a backup.
-> *Draft, for me to rehearse and edit.* Bold = what I click.
+> Bold = what I click.
 
 ## Before the fair (setup checklist)
 

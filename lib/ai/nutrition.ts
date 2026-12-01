@@ -113,7 +113,6 @@ const TOOLS: FunctionDeclaration[] = [
   },
 ];
 
-// Draft prompt: for the student to review.
 export const NUTRITION_SYSTEM = `You estimate the nutrition of a home recipe with the USDA FoodData Central database.
 
 Tools:

@@ -1,6 +1,6 @@
 # User testing script: Culinary Lab Book v2
 
-> **Draft for me to adjust.** Same method as v1 (`notes/user-testing.md`): give
+> Same method as v1 (`notes/user-testing.md`): give
 > the task, watch without helping, write down what they did and said. About
 > 25 minutes. Live link: https://dbs-project-v2.vercel.app
 

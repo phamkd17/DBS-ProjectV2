@@ -143,7 +143,7 @@ export function Spinner() {
 // Kitchen notes (the rough instructions the AI turns into a recipe; first
 // called "the cook's words"). Renamed by the student, Nov 27.
 // ---------------------------------------------------------------------------
-/** The tip shown wherever kitchen notes are added. Draft wording: for the student to review. */
+/** The tip shown wherever kitchen notes are added. */
 export function KitchenNotesTip({ id }: { id?: string }) {
   return (
     <p id={id} className="border-l-2 border-ls-rule pl-3 text-[15px] text-ls-muted">

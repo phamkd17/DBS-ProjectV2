@@ -1,6 +1,6 @@
 # User testing script: Culinary Lab Book v1
 
-> **Draft for Khang to adjust.** From the brief: *"Give them the core task, and
+> From the brief: *"Give them the core task, and
 > watch without helping. Write down what each person did and said."*
 > About 20–25 minutes per person. Live link: https://dbs-project-v1-omega.vercel.app
 
