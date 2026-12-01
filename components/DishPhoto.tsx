@@ -25,6 +25,9 @@ export function DishPhoto({
 }) {
   const fileInput = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
+  // Cropping (student, Nov 28): a new photo opens the cropper first; "Crop" re-crops the saved one.
+  // Declared before the viewer below, whose Crop button sets it.
+  const [cropSrc, setCropSrc] = useState<string | null>(null);
   const [busy, start] = useTransition();
   // Tap the photo: it opens large, with Change and Remove (student, Nov 28).
   const { open, viewer } = usePhotoViewer(photo ? [photo] : [], (close) => (
@@ -63,8 +66,6 @@ export function DishPhoto({
     </>
   ));
 
-  // Cropping (student, Nov 28): a new photo opens the cropper first; "Crop" re-crops the saved one.
-  const [cropSrc, setCropSrc] = useState<string | null>(null);
   const closeCropper = () => {
     if (cropSrc?.startsWith("blob:")) URL.revokeObjectURL(cropSrc);
     setCropSrc(null);
