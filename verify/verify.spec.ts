@@ -475,6 +475,7 @@ test("core task as a new person, every screen at 390 and 1440", async ({ page, b
   // Re-crop the saved photo (reads it back from private Storage) to Wide.
   let oldSrc = await dishImg.getAttribute("src");
   await dishView.getByRole("button", { name: "Crop" }).click();
+  await expect(dishView).toBeHidden(); // the viewer closes itself (close() finds the dialog by id)
   await expect(cropper).toBeVisible();
   await cropper.getByRole("radio", { name: "Wide" }).click();
   await cropper.getByRole("button", { name: "Save photo" }).click();
@@ -492,6 +493,7 @@ test("core task as a new person, every screen at 390 and 1440", async ({ page, b
   await mr.getByRole("button", { name: /^Dish photo: zoom in/ }).click();
   page.once("dialog", (d) => d.accept());
   await dishView.getByRole("button", { name: "Remove" }).click();
+  await expect(dishView).toBeHidden();
   await expect(mr.getByRole("button", { name: "Add dish photo" })).toBeVisible();
 
   // ---- Edit the instructions: text, Why it works, Adjust to taste (student, Nov 28) ----

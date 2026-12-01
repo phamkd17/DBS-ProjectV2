@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { eyebrow, focusRing } from "./ui";
 
 /**
@@ -16,8 +16,13 @@ export function usePhotoViewer(photos: { url: string }[], actions?: (close: () =
     ref.current?.showModal();
   };
   const step = (d: number) => setShown((i) => (i + d + photos.length) % photos.length);
+  // The buttons passed in (Crop, Change, Remove) get a close() that finds the dialog by id,
+  // not the ref: they're built while rendering, and refs are only read in event handlers.
+  const id = useId();
+  const close = () => (document.getElementById(id) as HTMLDialogElement | null)?.close();
   const viewer = (
       <dialog
+        id={id}
         ref={ref}
         aria-label={`Photo ${shown + 1} of ${photos.length}`}
         onClick={(e) => {
@@ -62,7 +67,7 @@ export function usePhotoViewer(photos: { url: string }[], actions?: (close: () =
                 </button>
               </div>
             )}
-            {actions && <div className="flex flex-wrap justify-end gap-x-2 border-t border-ls-border px-2">{actions(() => ref.current?.close())}</div>}
+            {actions && <div className="flex flex-wrap justify-end gap-x-2 border-t border-ls-border px-2">{actions(close)}</div>}
           </div>
         )}
       </dialog>
