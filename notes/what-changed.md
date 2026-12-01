@@ -8,6 +8,11 @@
 
 ## In short
 
+- **v2 tested with a new person (Nov 30):** they liked the AI's questions, the
+  consistent recipe format, and the weight and volume conversions most. Still
+  unclear: how a recipe develops through the stages without me explaining it, and
+  the flow fits my methodical process more than theirs (next: issues #31, #32;
+  `notes/user-testing-v2.md`).
 - **My cousin's three stuck points are fixed:** a short landing page with three
   illustrated steps, a clear next step after saving an idea, and a one-line
   quick-add for more ideas. The main screens went from **300 → 149 words**.

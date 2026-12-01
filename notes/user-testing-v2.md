@@ -150,6 +150,34 @@ Thank them. **Don't explain or defend the design** until the notes are done.
 
 > Yogurt is a very simple dish you need about 1/2 gallon jug of milk and then one of these small 10 in yogurt container that is not flavored at all uh you heat up the milk make sure it doesn't boil uh just until it steams a little bit and then from there you add 1/3 a cup of sugar maybe less if you like it less sweet and then you mix in the yogurt with the milk you stir it into everything blends and then you put it into these little jars and then you put all these little jars into this incubator and you let it sit for about 8 hours if you don't like it too tangy but I like it at 12 hours super tangy and then from there you can either keep it in the fridge or freeze it and then serve
 
+## Results: session 1 (Nov 30)
+
+*Summarized from my notes after the session; the tester's words are paraphrased.*
+
+**Where they got stuck**
+- **The workflow wasn't clear from the app alone.** The overview made sense, but
+  there are many features you have to play with to understand. I had to explain my
+  workflow and how a recipe develops (Ideas → Development → Recipes → iterations).
+- **It fits my way of working, maybe not theirs.** The app follows my own, very
+  methodical process closely; someone who cooks less methodically may not want
+  every step.
+
+**What worked**
+- **The AI's clarifying questions:** they really liked them.
+- **A consistent recipe:** whatever format they typed the instructions in, the
+  recipe came out in the same clear format.
+- **Weight and volume together:** some recipes give weights and others volumes;
+  having the app convert between them consistently helped their workflow the most.
+
+**v1 stuck points, fixed?** The intro now makes sense (the overview was clear). The
+next step after an idea and adding several ideas weren't reported as problems.
+
+**Top fixes from this session**
+1. Show how a recipe develops, in the app, so I don't have to explain it (issue #31).
+2. A shorter path for less methodical cooks (issue #32).
+3. Keep the questions, the consistent format, and the units as they are: they're
+   what the tester valued most.
+
 ## After the session
 
 - [ ] Put the findings in `notes/what-changed.md` (a "v2 test" line under "In short")
